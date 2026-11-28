@@ -8,6 +8,8 @@ pub enum ItemType {
     Sword,
     Armour,
     Brick,
+    Door,
+    Spike,
 
 }
 

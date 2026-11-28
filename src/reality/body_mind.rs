@@ -9,7 +9,7 @@ use crate::reality::mental::Brain;
 
 
 pub type MultipleNpcs = Vec<Npc>; // makes reading code easier
-pub struct NpcInTransit(Destination, Npc); // for portals later
+pub struct NpcInPortal(Destination, Npc); // for portals later
 
 pub struct Npc {
 

@@ -1,14 +1,14 @@
 // things that have to do with moving and placment
-use crate::reality::body_mind::{MultipleNpcs, NpcInTransit, Npc};
+use crate::reality::body_mind::{MultipleNpcs, NpcInPortal, Npc};
 
 use crate::reality::physical::MultipleObjects;
 
 use std::collections::HashMap;
 
 pub type DimensionalPlane = HashMap<Location, MultipleObjects>;
-pub type Destination = isize; // should hold the Area id (placement in world vector)
+pub type Destination = usize; // should hold the Region id (placement in world vector)
 
-type NpcTransitWait = Vec<NpcInTransit>;
+type NpcPortalWait = Vec<NpcInPortal>;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Location {
@@ -26,21 +26,21 @@ pub enum Direction {
 
 }
 
-pub struct Area {
+pub struct Region {
 
     plane: DimensionalPlane, // holds MultipleObjects at Location 
     
-    max_distance: Location,
+    region_size: (usize, usize),
     max_npcs: isize,
     
     npcs: MultipleNpcs,
     
-    npcs_output_transit: NpcTransitWait, // hopefully ill end up implementing multithreading and these will come in handy.
+    npcs_output_portal: NpcPortalWait, // hopefully ill end up implementing multithreading and these will come in handy.
     npcs_input_next: MultipleNpcs,
     
 }
 
-impl Area {
+impl Region {
 
     pub fn check_new_npcs(&mut self){
         todo!("cant add npcs yet!");
