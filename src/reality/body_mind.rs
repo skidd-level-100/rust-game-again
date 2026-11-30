@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use crate::reality::World;
-use crate::reality::physical::Object;
-use crate::reality::physical::space::{Direction, Destination};
-use crate::reality::physical::items::{Item, ItemType};
+use crate::reality::spacetime::matter::Object;
+use crate::reality::spacetime::space::{Direction, Destination};
+use crate::reality::spacetime::items::{Item, ItemType};
 
 use crate::reality::mental::Brain;
 

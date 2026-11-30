@@ -1,10 +1,10 @@
 // BEHOLD REALITY ITSELF
 
 mod mental;
-mod physical;
+mod spacetime;
 mod body_mind;
 
-use crate::reality::physical::space::Region;
+use crate::reality::spacetime::space::Region;
 
 pub struct World {
 

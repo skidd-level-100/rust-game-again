@@ -1,10 +1,7 @@
 // the solid world, blocks and bodies
 
-pub mod items;
-pub mod space;
-
-use crate::reality::physical::space::{Direction, Destination, Location};
-use crate::reality::physical::items::{Item, Inventory};
+use crate::reality::spacetime::space::{Direction, Destination, Location};
+use crate::reality::spacetime::items::{Item, Inventory};
 use crate::reality::body_mind::Npc;
 use std::collections::HashMap;
 
