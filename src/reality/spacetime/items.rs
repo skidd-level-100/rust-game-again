@@ -18,7 +18,7 @@ pub enum ItemType {
 pub struct Item {
 
     r#type: ItemType,
-    count: isize,
+    count: usize,
     consumable: bool,
 
 }
