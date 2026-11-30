@@ -36,7 +36,7 @@ pub struct Region {
     
     npcs: MultipleNpcs,
     
-    npcs_output_portal: NpcPortalWait, // hopefully ill end up implementing multithreading and these will come in handy.
+    npcs_output_portal: NpcPortalWait, // I hope to implement multithreading then these will come in handy.
     npcs_input_next: MultipleNpcs,
     
 }
