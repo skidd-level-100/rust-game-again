@@ -9,7 +9,7 @@ pub struct Brain {
 }
 
 impl Brain {
-
+    
     pub fn think(&mut self){
         todo!("Npcs cant choose actions yet"); 
     }
