@@ -9,7 +9,7 @@ use std::collections::HashMap;
 pub type DimensionalPlane = HashMap<Location, MultipleObjects>;
 pub type Destination = usize; // should hold the Region id (placement in world vector)
 
-type NpcPortalWait = Vec<NpcInPortal>;
+pub type NpcPortalWait = Vec<NpcInPortal>;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Location {
