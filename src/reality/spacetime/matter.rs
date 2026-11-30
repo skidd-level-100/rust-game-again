@@ -25,8 +25,8 @@ pub struct Object {
 
     health: isize,
     base_health: isize,
-    team: isize,
-    count: isize,
+    team: usize,
+    count: usize,
     invulnerable: bool,
     blocks_own_team: bool,
     r#type: ObjectType,
