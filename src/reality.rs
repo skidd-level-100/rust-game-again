@@ -16,10 +16,10 @@ pub struct World {
 impl World {
 
     pub fn check_portal_output(&mut self){
-        todo!("havent implemented portal output system!");
+        todo!("haven't implemented portal output system!");
     }
     
     pub fn check_portal_input(&mut self){
-        todo!("havent implemented portal input system!");
+        todo!("haven't implemented portal input system!");
     }
 }
