@@ -36,7 +36,7 @@ pub struct Object {
 impl Object {
 
 
-    // creates objects which dont need specification such as a Brick,Door,Body or Spike
+    // creates objects which don't need specification such as a Brick,Door,Body or Spike
     pub fn new_boring(object: ObjectType) -> Object{
 
         match object {
@@ -55,10 +55,10 @@ impl Object {
 
             },
             ObjectType::MovingSpike(_) => {
-                panic!("please use the Object::new_moving_spike() function instead");
+                panic!("please use Object::new_moving_spike() function instead");
             },
             ObjectType::Portal(_) => {
-                panic!("please use the Object::new_portal() function instead, and make sure it has a valid destination!");
+                panic!("please use Object::new_portal() function instead, and make sure it has a valid destination!");
             },
             ObjectType::Brick => {
                 let base_hp = 10;
