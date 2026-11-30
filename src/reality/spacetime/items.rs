@@ -1,4 +1,4 @@
-// items are more like matter::Object metadata than actual solid 'things' solid versions of items will be matter::ObjectType::Container(Inventory)
+// Items are metadata for objects. Solid item objects use matter::ObjectType::Container(Inventory)
 
 use std::collections::HashMap;
 
@@ -8,7 +8,7 @@ pub enum ItemType {
 
     Bow,
     Sword,
-    Armour,
+    Armor,
     Brick,
     Door,
     Spike,
@@ -19,6 +19,6 @@ pub struct Item {
 
     r#type: ItemType,
     count: usize,
-    consumable: bool,
+    subtract_on_use: bool,
 
 }
