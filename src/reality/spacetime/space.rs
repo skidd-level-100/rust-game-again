@@ -32,7 +32,7 @@ pub struct Region {
     plane: DimensionalPlane, // holds MultipleObjects at Location 
     
     region_size: (usize, usize),
-    max_npcs: isize,
+    max_npcs: usize,
     
     npcs: MultipleNpcs,
     
