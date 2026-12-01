@@ -24,7 +24,7 @@ pub enum ObjectType {
 pub struct Object {
 
     health: isize,
-    base_health: usize,
+    base_health: isize,
     team: usize,
     count: usize,
     invulnerable: bool,
