@@ -23,8 +23,8 @@ pub enum ObjectType {
 // texture is for 2d TUI rendering in the future 
 pub struct Object {
 
-    health: isize,
-    base_health: isize,
+    health: usize,
+    base_health: usize,
     team: usize,
     count: usize,
     invulnerable: bool,
