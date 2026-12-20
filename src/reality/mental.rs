@@ -5,7 +5,7 @@ use crate::reality::spacetime::space::Direction;
 //todo create a garbage bot
 pub struct Brain {
 
-    pub chosen_action: Action,
+    chosen_action: Action,
 
 }
 
@@ -21,6 +21,14 @@ impl Brain {
             chosen_action: Action::Step(Direction::Still),
         }
 
+    }
+
+    pub fn get_choice(&self) -> & Action {
+        return & self.chosen_action
+    }
+
+    pub fn make_choice(&mut self) {
+        todo!("AI unimplemented");
     }
 
 }
