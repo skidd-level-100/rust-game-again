@@ -31,12 +31,11 @@ pub enum Direction {
 pub struct Region {
 
     plane: DimensionalPlane, // holds Object at TwoDimensionalCoordinate
+    plane_dynamic: DimensionalPlane, // holds things like moving spikes. they need to get looped over but not the same as NPCs
+    region_limit: TwoDimensionalCoordinate,
     
-    region_size: (usize, usize),
     max_npcs: usize,
-    
     npcs: MultipleNpcs,
-    
     npcs_output_portal: NpcPortalWait, // I hope to implement multithreading then these will come in handy.
     npcs_input_next: MultipleNpcs,
     
