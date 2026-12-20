@@ -28,7 +28,7 @@ impl Item {
         Item {
             r#type: item_type,
             count: 0,
-            // armor/bricks consume on use, weapons stack freely
+            // blocks/placeables consume on use, utils are perm
             subtract_on_use: match item_type {
                 ItemType::Spike | ItemType::Brick | ItemType::Door => true,
                 _ => false,
