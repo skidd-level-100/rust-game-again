@@ -34,3 +34,7 @@ every region will have a time limit in game ticks.
 once a region dies invulnerable instant death spikes will slowly converge to the portal, forcing NPCs out.
 
 once the area is filled the generation trends are either re-randomized or the region is reset to the manually defined settings.
+
+# AI usage
+
+I use local only AI to edit the code, I have read EVERY SINGLE LINE as if I have wrote it myself and in fact most of the code is hand written.
