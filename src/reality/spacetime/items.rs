@@ -52,7 +52,7 @@ impl Inventory {
     // uses the entry API: first stack inserts a fresh item,
     // later stacks just increment count on the existing entry.
     // passing amount = 1 adds a single stack.
-    pub fn add_stack(&mut self, item_type: ItemType, amount: usize) {
+    pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
         self.0.entry(item_type)
             .or_insert_with(|| Item::new(item_type))
             .count += amount;
