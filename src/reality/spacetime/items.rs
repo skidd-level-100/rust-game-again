@@ -38,10 +38,8 @@ impl Item {
 
 }
 
-// Inventory is now a REAL struct (a newtype), not a type alias.
-// this means we can define inherent methods on it directly.
+// tuple struct for inventory
 pub struct Inventory(HashMap<ItemType, Item>);
-
 
 impl Inventory {
 
