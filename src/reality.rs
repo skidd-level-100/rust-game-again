@@ -6,6 +6,9 @@ mod body_mind;
 
 use crate::reality::spacetime::space::Region;
 
+
+pub const AREA_COUNT: usize = 10; // maximum allowed Destination (Region id)
+
 pub struct World {
 
     areas: Vec<Region>,

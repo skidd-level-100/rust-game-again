@@ -2,12 +2,13 @@
 
 use crate::reality::body_mind::{MultipleNpcs, NpcInPortal, Npc};
 
+pub use crate::reality::AREA_COUNT;
 use crate::reality::spacetime::matter::Object;
 
 use std::collections::HashMap;
 
 pub type DimensionalPlane = HashMap<TwoDimensionalCoordinate, Object>;
-pub type Destination = usize; // should hold the Region id (placement in world vector)
+pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
 
 pub type NpcPortalWait = Vec<NpcInPortal>;
 
