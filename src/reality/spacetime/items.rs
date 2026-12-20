@@ -48,10 +48,10 @@ impl Inventory {
         Inventory(HashMap::new())
     }
 
-    // adds `amount` stacks of the given item type to the inventory.
-    // uses the entry API: first stack inserts a fresh item,
-    // later stacks just increment count on the existing entry.
-    // passing amount = 1 adds a single stack.
+    // adds `amount` of the given item type to the inventory.
+    // uses the entry API: first item addition inserts a fresh item,
+    // later additions just increment count on the existing entry.
+    // passing amount = 1 adds a single item to stack.
     pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
         self.0.entry(item_type)
             .or_insert_with(|| Item::new(item_type))
