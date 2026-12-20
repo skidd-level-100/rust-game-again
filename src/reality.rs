@@ -6,8 +6,11 @@ mod body_mind;
 
 use crate::reality::spacetime::space::Region;
 
+// const's
 
 pub const AREA_COUNT: usize = 10; // maximum allowed Destination (Region id)
+
+// ---------------------------------------------------------------
 
 pub struct World {
 
@@ -25,4 +28,5 @@ impl World {
     pub fn check_portal_input(&mut self){
         todo!("haven't implemented portal input system!");
     }
+
 }
