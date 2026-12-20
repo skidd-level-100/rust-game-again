@@ -11,10 +11,6 @@ pub struct Brain {
 
 impl Brain {
     
-    pub fn think(&mut self){
-        todo!("Npcs cant choose actions yet"); 
-    }
-
     pub fn new() -> Brain {
         
         return Brain {
@@ -23,12 +19,14 @@ impl Brain {
 
     }
 
-    pub fn get_choice(&self) -> & Action {
-        return & self.chosen_action
+    // sets chosen_action
+    pub fn think(&mut self){
+        todo!("Npcs cant choose actions yet"); 
     }
 
-    pub fn make_choice(&mut self) {
-        todo!("AI unimplemented");
+    // reads chosen_action
+    pub fn get_choice(&self) -> & Action {
+        return & self.chosen_action
     }
 
 }
