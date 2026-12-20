@@ -4,6 +4,7 @@ use crate::reality::World;
 use crate::reality::spacetime::matter::Object;
 use crate::reality::spacetime::space::{Direction, Destination};
 use crate::reality::spacetime::items::{Item, ItemType, Inventory};
+use crate::reality::spacetime::matter::ObjectType;
 
 use crate::reality::mental::Brain;
 
@@ -22,6 +23,15 @@ pub struct Npc {
 
 impl Npc {
     // todo
+
+    pub fn new() -> Npc {
+        return Npc {
+            texture: None,
+            brain: Brain::new(),
+            body: Object::new_boring(ObjectType::Body),
+            inventory: Inventory::new(),
+        }
+    }
 }
 
 pub enum Action {
