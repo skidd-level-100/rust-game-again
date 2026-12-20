@@ -8,6 +8,7 @@ use crate::reality::spacetime::matter::Object;
 use std::collections::HashMap;
 
 pub type DimensionalPlane = HashMap<TwoDimensionalCoordinate, Object>;
+pub type DimensionalPlaneNpcs = HashMap<TwoDimensionalCoordinate, Npc>;
 pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
 
 pub type NpcPortalWait = Vec<NpcInPortal>;
@@ -30,12 +31,15 @@ pub enum Direction {
 
 pub struct Region {
 
-    plane: DimensionalPlane, // holds Object at TwoDimensionalCoordinate
-    plane_dynamic: DimensionalPlane, // holds things like moving spikes. they need to get looped over but not the same as NPCs
+    // so basically the plane holds stand still objects that dont need physics loops because the moving objects just check if they make contact with one of these, not the other whay around.
+    plane: DimensionalPlane, 
+    // holds things like moving spikes. they need to get looped over but not the same priority as NPCs
+    plane_dynamic: DimensionalPlane,
     region_limit: TwoDimensionalCoordinate,
     
     max_npcs: usize,
-    npcs: MultipleNpcs,
+    // holds Npcs they get the first action/physics loop.
+    npcs: DimensionalPlaneNpcs,
     npcs_output_portal: NpcPortalWait, // I hope to implement multithreading then these will come in handy.
     npcs_input_next: MultipleNpcs,
     
