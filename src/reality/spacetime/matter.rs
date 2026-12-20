@@ -10,7 +10,7 @@ pub type MultipleObjects = Vec<Object>;
 pub enum ObjectType {
 
     MovingSpike(Direction),
-    Portal(Destination), // Direction is what area number to move to.
+    Portal(Destination), // Destination is what area number to move to.
     Container(Inventory),
     Item,
     Spike,
@@ -27,10 +27,28 @@ pub struct Object {
     base_health: isize,
     team: usize,
     count: usize,
+    facing: Direction,
     invulnerable: bool,
     blocks_own_team: bool,
     r#type: ObjectType,
 
+}
+
+// the "default object" - this is how we avoid duplication.
+// every constructor below now only overrides what is special about it.
+impl Default for Object {
+    fn default() -> Object {
+        Object {
+            health: 5,
+            base_health: 5,
+            team: 0,
+            count: 1,
+            facing: Direction::PlusX,
+            invulnerable: false,
+            blocks_own_team: true,
+            r#type: ObjectType::Item,
+        }
+    }
 }
 
 impl Object {
@@ -41,18 +59,10 @@ impl Object {
 
         match object {
             ObjectType::Spike => {
-                let base_hp = 5;
-
+                // default is already a spike, nothing to override
                 return Object {
-                    health: base_hp,
-                    base_health: base_hp,
-                    team: 0,
-                    count: 1,
-                    invulnerable: false,
-                    blocks_own_team: true,
-                    r#type: ObjectType::Spike,
+                    ..Default::default()
                 }
-
             },
             ObjectType::MovingSpike(_) => {
                 panic!("please use Object::new_moving_spike() function instead");
@@ -66,11 +76,7 @@ impl Object {
                 return Object {
                     health: base_hp,
                     base_health: base_hp,
-                    team: 0,
-                    count: 1,
-                    invulnerable: false,
-                    blocks_own_team: true,
-                    r#type: ObjectType::Brick,
+                    ..Default::default()
                 }
             },
             ObjectType::Door => {
@@ -79,24 +85,18 @@ impl Object {
                 return Object {
                     health: base_hp,
                     base_health: base_hp,
-                    team: 0,
-                    count: 1,
-                    invulnerable: false,
                     blocks_own_team: false,
-                    r#type: ObjectType::Door,
+                    ..Default::default()
                 }
             },
             ObjectType::Body => {
                 let base_hp = 20;
-                
+
                 return Object {
                     health: base_hp,
                     base_health: base_hp,
                     team: 1,
-                    count: 1,
-                    invulnerable: false,
-                    blocks_own_team: true,
-                    r#type: ObjectType::Body,
+                    ..Default::default()
                 }
             },
             ObjectType::Item => {
@@ -113,15 +113,9 @@ impl Object {
 
     pub fn new_moving_spike(direction: Direction) -> Object {
 
-        let base_hp = 5;
         return Object {
-            health: base_hp,
-            base_health: base_hp,
-            team: 0,
-            count: 1,
-            invulnerable: false,
-            blocks_own_team: true,
             r#type: ObjectType::MovingSpike(direction),
+            ..Default::default()
         }
 
     }
@@ -135,6 +129,6 @@ impl Object {
     }
 
     pub fn new_container(inv: Inventory) -> Object {
-        todo!("Containers not implemented yet!")
+        todo!("Containers not implemented yet!");
     }
 }

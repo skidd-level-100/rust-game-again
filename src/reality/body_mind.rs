@@ -16,7 +16,6 @@ pub struct Npc {
     pub texture: Option<char>, // renders this emoji/char in 2d rendering
     brain: Brain,
     body: Object,
-    facing: Direction,
     inventory: Inventory,
 
 }
@@ -29,7 +28,7 @@ pub enum Action {
 
     Attack,
     Place,
-    Step,
+    Step(Direction),
     UseItem(ItemType)
 
 }
