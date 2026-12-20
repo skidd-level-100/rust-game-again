@@ -5,8 +5,6 @@ use crate::reality::spacetime::items::{Item, Inventory};
 use crate::reality::body_mind::Npc;
 use std::collections::HashMap;
 
-pub type MultipleObjects = Vec<Object>;
-
 pub enum ObjectType {
 
     MovingSpike(Direction),
