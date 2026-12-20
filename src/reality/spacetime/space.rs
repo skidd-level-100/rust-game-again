@@ -19,6 +19,13 @@ pub struct TwoDimensionalCoordinate {
     y: isize
 }
 
+impl TwoDimensionalCoordinate {
+    // constructs a coordinate at the given x,y position
+    pub fn new(x: isize, y: isize) -> TwoDimensionalCoordinate {
+        TwoDimensionalCoordinate { x, y }
+    }
+}
+
 pub enum Direction {
 
     PosX,
