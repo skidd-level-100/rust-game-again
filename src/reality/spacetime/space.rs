@@ -54,6 +54,19 @@ pub struct Region {
 
 impl Region {
 
+    // creates a fresh, empty Region
+    pub fn new(region_limit: TwoDimensionalCoordinate, max_npcs: usize) -> Region {
+        Region {
+            plane: HashMap::new(),
+            plane_dynamic: HashMap::new(),
+            region_limit: region_limit,
+            max_npcs: max_npcs,
+            npcs: HashMap::new(),
+            npcs_output_portal: Vec::new(),
+            npcs_input_next: Vec::new(),
+        }
+    }
+
     pub fn check_new_npcs(&mut self){
         todo!("cant add npcs yet!");
     }
