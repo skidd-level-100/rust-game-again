@@ -76,6 +76,7 @@ impl Object {
                 return Object {
                     health: base_hp,
                     base_health: base_hp,
+                    r#type: ObjectType::Brick,
                     ..Default::default()
                 }
             },
@@ -86,6 +87,7 @@ impl Object {
                     health: base_hp,
                     base_health: base_hp,
                     blocks_own_team: false,
+                    r#type: ObjectType::Door,
                     ..Default::default()
                 }
             },
@@ -96,6 +98,7 @@ impl Object {
                     health: base_hp,
                     base_health: base_hp,
                     team: 1,
+                    r#type: ObjectType::Body,
                     ..Default::default()
                 }
             },
