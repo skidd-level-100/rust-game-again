@@ -1,6 +1,6 @@
 // the solid world, blocks and bodies
 
-use crate::reality::spacetime::space::{Direction, Destination, TwoDimensionalCordinate};
+use crate::reality::spacetime::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::spacetime::items::{Item, Inventory};
 use crate::reality::body_mind::Npc;
 use std::collections::HashMap;
@@ -43,7 +43,7 @@ impl Default for Object {
             base_health: 5,
             team: 0,
             count: 1,
-            facing: Direction::PlusX,
+            facing: Direction::PosX,
             invulnerable: false,
             blocks_own_team: true,
             r#type: ObjectType::Item,
