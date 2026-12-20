@@ -5,7 +5,7 @@ use crate::reality::spacetime::space::Direction;
 //todo create a garbage bot
 pub struct Brain {
 
-    chosen_action: Action,
+    pub chosen_action: Action,
 
 }
 
