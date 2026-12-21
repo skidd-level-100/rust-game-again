@@ -1,5 +1,6 @@
 use crate::reality::World;
-use crate::reality::spacetime::space::{EntityOrObject, TwoDimensionalCoordinate};
+use crate::reality::{REGION_DIMESIONS, TOTAL_SPACE_PER_REGION, AREA_COUNT};
+use crate::reality::spacetime::space::{NpcOrObject, TwoDimensionalCoordinate};
 
 use crate::reality::spacetime::items::{Inventory, ItemType}; // for inventory testing
 
@@ -7,30 +8,47 @@ use crate::reality::spacetime::items::{Inventory, ItemType}; // for inventory te
 fn test_world_planes_are_blank_and_bounds_are_correct() {
     let world = World::get_test_world();
 
-    for (i, region) in world.areas.iter().enumerate() {
-        // 1. check the edges/bounds
-        let bounds = region.get_bounds();
-        assert_eq!(bounds.x, 10 + i);
-        assert_eq!(bounds.y, 10 + i);
-
-        // 2. check every cell is blank
-        for x in 0..bounds.x {
-            for y in 0..bounds.y {
-                let entity = region.lookup_table_get(
-                    TwoDimensionalCoordinate::new(x, y),
-                );
-                assert!(matches!(entity.r#type, EntityOrObject::Blank));
-                assert_eq!(entity.index, 0);
-            }
+    // 2. check every cell is blank using 2D coordinates conversion
+    for area_index in 0..AREA_COUNT {
+        let area = &world.areas[area_index];
+            // loop through all possible cordinates
+            for space_index_x in 0..REGION_DIMESIONS {
+                for space_index_y in 0..REGION_DIMESIONS {
+                    let checkme = area.get_entityid_at_2D(
+                        TwoDimensionalCoordinate::new(space_index_x, space_index_y)
+                    );
+                    assert!(checkme.r#type == NpcOrObject::Blank);
+                    assert!(checkme.r#type != NpcOrObject::Object);
+                    assert!(checkme.r#type != NpcOrObject::Npc);
+                    assert_eq!(checkme.index, 0);
+                }
+        }
+        
+        // 2. check every cell is blank using pure 1D coords
+        for space_index in 0..TOTAL_SPACE_PER_REGION {
+            let checkme = area.get_entityid_at_1D(space_index);
+            assert!(checkme.r#type == NpcOrObject::Blank);
+            assert!(checkme.r#type != NpcOrObject::Object);
+            assert!(checkme.r#type != NpcOrObject::Npc);
+            assert_eq!(checkme.index, 0);
         }
     }
+    
+}
+
+// make sure im not nuts
+#[test]
+#[should_panic]
+fn test_world_index_panic () {
+    
+    let world = World::get_test_world();
+    world.areas[0].get_entityid_at_1D(TOTAL_SPACE_PER_REGION);
+
 }
 
 #[test]
-fn test_item_overflow() {
+fn test_item_addition() {
     let mut inv = Inventory::new();
-
-    assert_eq!(usize::MAX, 18446744073709551615); // 32bit can suck my balls
 
     inv.add_item(ItemType::Brick, 3);
 

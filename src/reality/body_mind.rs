@@ -25,6 +25,7 @@ impl Npc {
     // todo
 
     pub fn new() -> Npc {
+
         return Npc {
             texture: None,
             brain: Brain::new(),

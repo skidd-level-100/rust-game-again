@@ -2,12 +2,10 @@
 
 use crate::reality::body_mind::{MultipleNpcs, NpcInPortal, Npc};
 
-pub use crate::reality::AREA_COUNT;
+pub use crate::reality::{MAX_NPCS_PER_REGION, MAX_OBJECTS_PER_REGION, REGION_DIMESIONS, TOTAL_SPACE_PER_REGION};
 use crate::reality::spacetime::matter::Object;
 
-
 pub type MultipleObjects = Vec<Object>;
-pub type TwoDimensionalLookupTable = Vec<Vec<EntityId>>; // used for physics checking / pathfinding mesh
 pub type TickingObjects = Vec<EntityId>; // dont want to loop over every still Object
 
 pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
@@ -23,6 +21,20 @@ impl TwoDimensionalCoordinate {
     pub fn new(x: usize, y: usize) -> TwoDimensionalCoordinate {
         TwoDimensionalCoordinate { x, y }
     }
+
+    pub fn get_one_dimesional_coordinate(&self) -> usize {
+
+        /*
+        if self.x > REGION_DIMESIONS - 1 {
+            self.x = REGION_DIMESIONS - 1
+        }
+
+        if self.y > REGION_DIMESIONS - 1 {
+            self.y = REGION_DIMESIONS - 1
+        }
+        */
+        self.x * REGION_DIMESIONS + self.y
+    }
 }
 
 pub enum Direction {
@@ -36,7 +48,9 @@ pub enum Direction {
 }
 
 // not a huge fan of this, but beats using lifetimes and &'s imo
-pub enum EntityOrObject {
+#[derive(Copy,Clone)]
+#[derive(PartialEq)]
+pub enum NpcOrObject {
 
     Blank,
     Object,
@@ -44,28 +58,35 @@ pub enum EntityOrObject {
 
 }
 
+#[derive(Copy,Clone)]
 pub struct EntityId {
 
     pub index: usize,
-    pub r#type: EntityOrObject,
+    pub r#type: NpcOrObject,
 
+}
+impl EntityId {
+    pub fn new() -> EntityId {
+        EntityId {
+            index: 0,
+            r#type: NpcOrObject::Blank,
+        }
+    }
 }
 
 pub struct Region {
 
     // collusion/interaction lookup table
-    plane: TwoDimensionalLookupTable,
+    plane: [EntityId; TOTAL_SPACE_PER_REGION],
     
-    //bricks, doors anything that does not move and therefore does not need to be looped over
-    objects: MultipleObjects,
-    // objects that need to be updated on the next tick. (container that are crafting/moving spikes)
-    fun_objects: TickingObjects,
+    // objects that need to be updated on the next tick. (containers that are crafting/moving spikes) I might be able to avoid looping over the objects feild. 
+    fun_objects: Vec<EntityId>,
     //Npcs
     npcs: MultipleNpcs,
+    //all objects
+    objects: MultipleObjects,
 
-    bounds: TwoDimensionalCoordinate,
-
-    npcs_output_portal: NpcPortalWait, // I hope to implement multithreading then these will come in handy.
+    npcs_output_portal: NpcPortalWait,
     npcs_input_next: MultipleNpcs,
     
 }
@@ -73,29 +94,15 @@ pub struct Region {
 impl Region {
 
     // creates a fresh, empty Region
-    pub fn new(bounds: TwoDimensionalCoordinate, max_npcs: usize, max_objects: usize) -> Region {
-        // rows = outer count, cols = inner count
-        let rows = bounds.x;   // number of outer rows
-        let cols = bounds.y;   // number of inner columns per row
-
-        // build the lookup plane: rows × cols, every cell blank
-        let mut plane = TwoDimensionalLookupTable::with_capacity(rows);
-        plane.resize_with(rows, || {
-            let mut row = Vec::with_capacity(cols);
-            row.resize_with(cols,
-                || EntityId { index: 0, r#type: EntityOrObject::Blank } // fn() -> EntityId { EntityId { index: 0, r#type: EntityOrObject::Blank }
-            );
-            row
-        });
+    pub fn new() -> Region {
 
         let region_artifact = Region {
-            plane,
-            objects: MultipleObjects::with_capacity(max_objects),
-            fun_objects: TickingObjects::with_capacity(max_objects),
-            bounds,
-            npcs: MultipleNpcs::with_capacity(max_npcs),
-            npcs_output_portal: NpcPortalWait::new(),
-            npcs_input_next: MultipleNpcs::new(),
+            plane: [EntityId::new(); TOTAL_SPACE_PER_REGION],
+            objects: MultipleObjects::with_capacity(MAX_OBJECTS_PER_REGION),
+            fun_objects: Vec::<EntityId>::with_capacity(MAX_OBJECTS_PER_REGION),
+            npcs: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION),
+            npcs_output_portal: NpcPortalWait::with_capacity(MAX_NPCS_PER_REGION),
+            npcs_input_next: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION/2),
         };
 
         return region_artifact;
@@ -114,14 +121,17 @@ impl Region {
 impl Region  // getters
 {
 
-    pub fn lookup_table_get (&self, location: TwoDimensionalCoordinate) -> &EntityId {
+    //unit testing
+    pub fn get_entityid_at_2D (&self, location: TwoDimensionalCoordinate) -> &EntityId {
 
-        return &self.plane[location.x][location.y];
-
+        return &self.plane[location.get_one_dimesional_coordinate()];
+        
     }
+        //unit testing
+    pub fn get_entityid_at_1D (&self, cord: usize) -> &EntityId {
 
-    pub fn get_bounds(&self) -> &TwoDimensionalCoordinate {
-        return &self.bounds
+        return &self.plane[cord];
+        
     }
 
 }

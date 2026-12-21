@@ -10,11 +10,11 @@ pub enum ObjectType {
     MovingSpike(Direction),
     Portal(Destination), // Destination is what area number to move to.
     Container(Inventory),
-    Item,
     Spike,
     Brick,
     Door,
     Body,
+    Blank,
 
 }
 
@@ -45,7 +45,7 @@ impl Default for Object {
             location: TwoDimensionalCoordinate::new(1,1),
             invulnerable: false,
             blocks_own_team: true,
-            r#type: ObjectType::Item,
+            r#type: ObjectType::Blank,
         }
     }
 }
@@ -100,9 +100,6 @@ impl Object {
                     r#type: ObjectType::Body,
                     ..Default::default()
                 }
-            },
-            ObjectType::Item => {
-                panic!("please use Object::new_item function instead!");
             },
             ObjectType::Container(_) => {
                 panic!("please use Object::new_container function instead");

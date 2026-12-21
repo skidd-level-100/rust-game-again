@@ -10,7 +10,11 @@ use crate::reality::spacetime::space::TwoDimensionalCoordinate;
 
 // const's
 
-pub const AREA_COUNT: usize = 4; // maximum allowed Destination (Region id)
+pub const AREA_COUNT: usize = 32; // maximum allowed Destination (Region id)
+pub const MAX_NPCS_PER_REGION: usize = 2000;
+pub const MAX_OBJECTS_PER_REGION: usize = 7000;
+pub const REGION_DIMESIONS: usize = 100;
+pub const TOTAL_SPACE_PER_REGION: usize = REGION_DIMESIONS * REGION_DIMESIONS;
 
 // ---------------------------------------------------------------
 
@@ -37,9 +41,6 @@ impl World {
 
     pub fn get_test_world() -> World {
 
-        let max_entitys_per_region = 50;
-        let max_objects_per_region = max_entitys_per_region * 1000;
-
         let mut world_artifact = World {
 
             areas: Vec::with_capacity(AREA_COUNT),
@@ -49,11 +50,7 @@ impl World {
 
         for i in 0..AREA_COUNT {
             world_artifact.areas.push(
-                Region::new(
-                    TwoDimensionalCoordinate::new(10 + i , 10 + i),
-                    max_entitys_per_region,
-                    max_objects_per_region,
-                )
+                Region::new()
             );
         }
 
