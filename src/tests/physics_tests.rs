@@ -1,5 +1,5 @@
 use crate::reality::World;
-use crate::reality::spacetime::space::{Direction, EntityOrObject, TwoDimensionalCoordinate};
+use crate::reality::spacetime::space::{EntityOrObject, TwoDimensionalCoordinate};
 
 #[test]
 fn test_world_planes_are_blank_and_bounds_are_correct() {
