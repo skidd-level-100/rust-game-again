@@ -1,6 +1,8 @@
 use crate::reality::World;
 use crate::reality::spacetime::space::{EntityOrObject, TwoDimensionalCoordinate};
 
+use crate::reality::spacetime::items::{Inventory, ItemType}; // for inventory testing
+
 #[test]
 fn test_world_planes_are_blank_and_bounds_are_correct() {
     let world = World::get_test_world();
@@ -22,4 +24,25 @@ fn test_world_planes_are_blank_and_bounds_are_correct() {
             }
         }
     }
+}
+
+#[test]
+fn test_item_overflow() {
+    let mut inv = Inventory::new();
+
+    assert_eq!(usize::MAX, 18446744073709551615); // 32bit can suck my balls
+
+    inv.add_item(ItemType::Brick, 3);
+
+    assert_eq!(inv.get()[&ItemType::Brick].get_count(), 3);
+
+    inv.add_item(ItemType::Brick, 2);
+
+    assert_eq!(inv.get()[&ItemType::Brick].get_count(), 5);
+
+    inv.add_item(ItemType::Brick, usize::MAX);
+
+    assert_eq!(inv.get()[&ItemType::Brick].get_count(), usize::MAX);
+
+
 }

@@ -36,6 +36,10 @@ impl Item {
         }
     }
 
+    pub fn get_count(&self) -> usize {
+        return self.count.clone()
+    }
+
 }
 
 // tuple struct for inventory
@@ -53,9 +57,10 @@ impl Inventory {
     // later additions just increment count on the existing entry.
     // passing amount = 1 adds a single item to stack.
     pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
-        self.0.entry(item_type)
-            .or_insert_with(|| Item::new(item_type))
-            .count += amount;
+        // clamp this item's stack at usize::MAX
+        let item = self.0.entry(item_type)
+            .or_insert_with(|| Item::new(item_type));
+        item.count = item.count.saturating_add(amount);
     }
 
     // read-only access to the underlying map

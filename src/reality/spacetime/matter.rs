@@ -1,7 +1,7 @@
 // the solid world, blocks and bodies
 
 use crate::reality::spacetime::space::{Direction, Destination, TwoDimensionalCoordinate};
-use crate::reality::spacetime::items::{Item, Inventory};
+use crate::reality::spacetime::items::{ItemType, Inventory};
 use crate::reality::body_mind::Npc;
 use std::collections::HashMap;
 
@@ -122,15 +122,16 @@ impl Object {
 
     }
 
-    pub fn new_item(item: Item) -> Object {
-        todo!("Item object creation not implemented yet");
-    }
-
     pub fn new_portal(dest: Destination) -> Object{
         todo!("portals not implemented yet!");
     }
 
     pub fn new_container(inv: Inventory) -> Object {
-        todo!("Containers not implemented yet!");
+        return Object {
+
+            r#type: ObjectType::Container(inv),
+            invulnerable: true, // when you run into it you will combine it into your inventory.
+            ..Default::default()
+        }
     }
 }
