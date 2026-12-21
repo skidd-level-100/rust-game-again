@@ -15,7 +15,7 @@ armor is calculated as (damage taken - armor) (limited to 0) and can only stack 
 
 ## Crafting
 
-putting the correct items in a container will combine into a complex items (ie sword)
+putting the correct items in a container will combine into a complex items (ie sword) once per tick and shoot the item one space in Direction
 
 ## Cycles
 A set amount of ticks, this is called a cycle.
