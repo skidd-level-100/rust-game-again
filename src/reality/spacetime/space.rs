@@ -36,7 +36,6 @@ pub enum Direction {
 }
 
 // not a huge fan of this, but beats using lifetimes and &'s imo
-#[derive(PartialEq)]
 pub enum EntityOrObject {
 
     Blank,
