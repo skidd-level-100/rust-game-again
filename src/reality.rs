@@ -1,8 +1,8 @@
 // BEHOLD REALITY ITSELF
 
-mod mental;
-mod spacetime;
-mod body_mind;
+pub mod mental;
+pub mod spacetime;
+pub mod body_mind;
 
 use crate::reality::spacetime::space::Region;
 
@@ -16,7 +16,7 @@ pub const AREA_COUNT: usize = 4; // maximum allowed Destination (Region id)
 
 pub struct World {
 
-    areas: Vec<Region>,
+    pub areas: Vec<Region>,
 
 }
 
@@ -37,9 +37,12 @@ impl World {
 
     pub fn get_test_world() -> World {
 
+        let max_entitys_per_region = 50;
+        let max_objects_per_region = max_entitys_per_region * 1000;
+
         let mut world_artifact = World {
 
-            areas: Vec::new(),
+            areas: Vec::with_capacity(AREA_COUNT),
 
         };
 
@@ -47,8 +50,9 @@ impl World {
         for i in 0..AREA_COUNT {
             world_artifact.areas.push(
                 Region::new(
-                    TwoDimensionalCoordinate::new((10 + i) as isize, (10 + i) as isize),
-                    50,
+                    TwoDimensionalCoordinate::new(10 + i , 10 + i),
+                    max_entitys_per_region,
+                    max_objects_per_region,
                 )
             );
         }

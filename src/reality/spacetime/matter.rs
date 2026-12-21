@@ -18,13 +18,13 @@ pub enum ObjectType {
 
 }
 
-// texture is for 2d TUI rendering in the future 
 pub struct Object {
 
     health: isize,
     base_health: isize,
     team: usize,
     count: usize,
+    location: TwoDimensionalCoordinate,
     facing: Direction,
     invulnerable: bool,
     blocks_own_team: bool,
@@ -42,6 +42,7 @@ impl Default for Object {
             team: 0,
             count: 1,
             facing: Direction::PosX,
+            location: TwoDimensionalCoordinate::new(1,1),
             invulnerable: false,
             blocks_own_team: true,
             r#type: ObjectType::Item,
