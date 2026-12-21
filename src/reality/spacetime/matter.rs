@@ -2,8 +2,6 @@
 
 use crate::reality::spacetime::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::spacetime::items::{ItemType, Inventory};
-use crate::reality::body_mind::Npc;
-use std::collections::HashMap;
 
 pub enum ObjectType {
 
@@ -58,8 +56,8 @@ impl Object {
 
         match object {
             ObjectType::Spike => {
-                // default is already a spike, nothing to override
                 return Object {
+                    r#type: ObjectType::Spike,
                     ..Default::default()
                 }
             },
@@ -103,8 +101,8 @@ impl Object {
             },
             ObjectType::Container(_) => {
                 panic!("please use Object::new_container function instead");
-            }
-            _ => todo!("object creation not yet finished")
+            },
+            ObjectType::Blank => Object::default()
 
         }
 

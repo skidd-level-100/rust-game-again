@@ -1,9 +1,6 @@
-use std::collections::HashMap;
-
-use crate::reality::World;
 use crate::reality::spacetime::matter::Object;
 use crate::reality::spacetime::space::{Direction, Destination};
-use crate::reality::spacetime::items::{Item, ItemType, Inventory};
+use crate::reality::spacetime::items::{ItemType, Inventory};
 use crate::reality::spacetime::matter::ObjectType;
 
 use crate::reality::mental::Brain;
@@ -22,7 +19,6 @@ pub struct Npc {
 }
 
 impl Npc {
-    // todo
 
     pub fn new() -> Npc {
 

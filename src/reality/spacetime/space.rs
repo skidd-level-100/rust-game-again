@@ -2,11 +2,11 @@
 
 use crate::reality::body_mind::{MultipleNpcs, NpcInPortal, Npc};
 
-pub use crate::reality::{MAX_NPCS_PER_REGION, MAX_OBJECTS_PER_REGION, REGION_DIMESIONS, TOTAL_SPACE_PER_REGION};
+pub use crate::reality::{MAX_NPCS_PER_REGION, MAX_OBJECTS_PER_REGION, REGION_DIMENSIONS, TOTAL_SPACE_PER_REGION};
 use crate::reality::spacetime::matter::Object;
 
 pub type MultipleObjects = Vec<Object>;
-pub type TickingObjects = Vec<EntityId>; // dont want to loop over every still Object
+pub type TickingObjects = Vec<EntityId>; // keeps track of objects that need to tick often
 
 pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
 pub type NpcPortalWait = Vec<NpcInPortal>;
@@ -22,18 +22,18 @@ impl TwoDimensionalCoordinate {
         TwoDimensionalCoordinate { x, y }
     }
 
-    pub fn get_one_dimesional_coordinate(&self) -> usize {
+    pub fn get_one_dimensional_coordinate(&self) -> usize {
 
         /*
-        if self.x > REGION_DIMESIONS - 1 {
-            self.x = REGION_DIMESIONS - 1
+        if self.x > REGION_DIMENSIONS - 1 {
+            self.x = REGION_DIMENSIONS - 1
         }
 
-        if self.y > REGION_DIMESIONS - 1 {
-            self.y = REGION_DIMESIONS - 1
+        if self.y > REGION_DIMENSIONS - 1 {
+            self.y = REGION_DIMENSIONS - 1
         }
         */
-        self.x * REGION_DIMESIONS + self.y
+        self.x * REGION_DIMENSIONS + self.y
     }
 }
 
@@ -76,11 +76,11 @@ impl EntityId {
 
 pub struct Region {
 
-    // collusion/interaction lookup table
+    // Collusion/interaction lookup table
     plane: [EntityId; TOTAL_SPACE_PER_REGION],
     
-    // objects that need to be updated on the next tick. (containers that are crafting/moving spikes) I might be able to avoid looping over the objects feild. 
-    fun_objects: Vec<EntityId>,
+    // objects that need to be updated on the next tick. (containers that are crafting/moving spikes) I might be able to avoid looping over the objects field. 
+    fun_objects: TickingObjects,
     //Npcs
     npcs: MultipleNpcs,
     //all objects
@@ -99,7 +99,7 @@ impl Region {
         let region_artifact = Region {
             plane: [EntityId::new(); TOTAL_SPACE_PER_REGION],
             objects: MultipleObjects::with_capacity(MAX_OBJECTS_PER_REGION),
-            fun_objects: Vec::<EntityId>::with_capacity(MAX_OBJECTS_PER_REGION),
+            fun_objects: TickingObjects::with_capacity(MAX_OBJECTS_PER_REGION),
             npcs: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION),
             npcs_output_portal: NpcPortalWait::with_capacity(MAX_NPCS_PER_REGION),
             npcs_input_next: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION/2),
@@ -109,7 +109,7 @@ impl Region {
     }
 
     pub fn check_new_npcs(&mut self){
-        todo!("cant add npcs yet!");
+        todo!("can't add npcs yet!");
     }
 
     pub fn delete_dead(&mut self){
@@ -124,10 +124,10 @@ impl Region  // getters
     //unit testing
     pub fn get_entityid_at_2D (&self, location: TwoDimensionalCoordinate) -> &EntityId {
 
-        return &self.plane[location.get_one_dimesional_coordinate()];
+        return &self.plane[location.get_one_dimensional_coordinate()];
         
     }
-        //unit testing
+    //unit testing
     pub fn get_entityid_at_1D (&self, cord: usize) -> &EntityId {
 
         return &self.plane[cord];

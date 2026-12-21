@@ -5,5 +5,5 @@ mod tests;
 mod reality;
 
 fn main() {
-    todo!("I havent actually written the game yet!")
+    todo!("I haven't actually written the game yet!")
 }
