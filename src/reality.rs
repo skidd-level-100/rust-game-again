@@ -1,10 +1,11 @@
 // BEHOLD REALITY ITSELF
 
 pub mod mental;
-pub mod spacetime;
+pub mod space;
+pub mod time;
 pub mod body_mind;
 
-use crate::reality::spacetime::space::Region;
+use crate::reality::space::Region;
 
 // const's
 

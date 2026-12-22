@@ -1,6 +1,6 @@
 // AI choice making
 use crate::reality::body_mind::Action;
-use crate::reality::spacetime::space::Direction;
+use crate::reality::space::Direction;
 
 //todo create a garbage bot
 pub struct Brain {

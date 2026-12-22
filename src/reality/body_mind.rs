@@ -1,7 +1,7 @@
-use crate::reality::spacetime::matter::Object;
-use crate::reality::spacetime::space::{Direction, Destination};
-use crate::reality::spacetime::items::{ItemType, Inventory};
-use crate::reality::spacetime::matter::ObjectType;
+use crate::reality::space::matter::Object;
+use crate::reality::space::{Direction, Destination};
+use crate::reality::space::items::{ItemType, Inventory};
+use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
 
