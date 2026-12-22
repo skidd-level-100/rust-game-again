@@ -48,6 +48,7 @@ impl Item {
 
 pub struct Inventory{
     items: Items,
+    check_crafting: bool,
 }
 
 impl Inventory {
@@ -58,7 +59,8 @@ impl Inventory {
        let mut items = [Item::new(ItemType::Garbage); ITEM_COUNT]; // requires Copy + Default-like
 
         return Inventory {
-            items
+            items,
+            check_crafting: true, // game loop checks if it can craft an item (for containers)
         }
 
     }   
@@ -70,6 +72,7 @@ impl Inventory {
         if (item.r#type != item_type) {
             item.r#type = item_type;
         }
+        self.check_crafting = true; // next loop checks if it can make an item.
         item.count = item.count.saturating_add(amount);
     }
 

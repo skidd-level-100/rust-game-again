@@ -5,9 +5,6 @@ use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
 
-pub type MultipleNpcs = Vec<Npc>; // makes reading code easier
-pub struct NpcInPortal{dest: Destination, npc: Npc} // for portals later
-
 pub struct Npc {
 
     pub texture: Option<char>, // renders this emoji/char in 2d rendering

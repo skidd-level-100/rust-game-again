@@ -39,7 +39,7 @@ impl Default for Object {
             team: 0,
             count: 1,
             facing: Direction::PosX,
-            location: TwoDimensionalCoordinate::new(1,1), // set by region or manually
+            location: TwoDimensionalCoordinate{x:1,y:1}, // set by region or manually
             invulnerable: false,
             team_skip: true,
             r#type: ObjectType::Spike,
