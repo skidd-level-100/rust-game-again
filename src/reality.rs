@@ -12,7 +12,7 @@ use crate::reality::space::Region;
 pub const AREA_COUNT: usize = 32; // maximum allowed Destination (Region id)
 pub const MAX_NPCS_PER_REGION: usize = 2000;
 pub const MAX_OBJECTS_PER_REGION: usize = 7000;
-pub const REGION_DIMENSIONS: usize = 100;
+pub const REGION_DIMENSIONS: usize = 255; // MAX 255 on 32 Regions ( 31.75 MB ) for world because stack garbage.
 pub const TOTAL_SPACE_PER_REGION: usize = REGION_DIMENSIONS * REGION_DIMENSIONS;
 
 // ---------------------------------------------------------------

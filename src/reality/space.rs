@@ -71,6 +71,7 @@ pub struct EntityId {
     pub r#type: NpcOrObject,
 
 }
+
 impl EntityId {
     pub fn new() -> EntityId {
         EntityId {

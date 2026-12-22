@@ -17,7 +17,7 @@ pub enum ItemType {
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
 type Items = [Item; ITEM_COUNT];
 
-#[derive(Copy, Clone)]
+#[derive(Copy,Clone)]
 pub struct Item {
 
     r#type: ItemType,
