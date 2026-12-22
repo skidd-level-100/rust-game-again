@@ -10,7 +10,7 @@ pub enum ObjectType {
     Container(Inventory),
     Spike,
     Brick,
-    Door,
+    Gate,
     Body,
 
 }
@@ -24,7 +24,7 @@ pub struct Object {
     location: TwoDimensionalCoordinate,
     facing: Direction,
     invulnerable: bool,
-    blocks_own_team: bool,
+    team_skip: bool,
     r#type: ObjectType,
 
 }
@@ -41,7 +41,7 @@ impl Default for Object {
             facing: Direction::PosX,
             location: TwoDimensionalCoordinate::new(1,1), // set by region or manually
             invulnerable: false,
-            blocks_own_team: true,
+            team_skip: true,
             r#type: ObjectType::Spike,
         }
     }
@@ -50,7 +50,7 @@ impl Default for Object {
 impl Object {
 
 
-    // creates objects which don't need specification such as a Brick,Door,Body or Spike
+    // creates objects which don't need specification such as a Brick,Gate,Body or Spike
     pub fn new_boring(object: ObjectType) -> Object{
 
         match object {
@@ -76,14 +76,14 @@ impl Object {
                     ..Default::default()
                 }
             },
-            ObjectType::Door => {
+            ObjectType::Gate => {
                 let base_hp = 5;
 
                 return Object {
                     health: base_hp,
                     base_health: base_hp,
-                    blocks_own_team: false,
-                    r#type: ObjectType::Door,
+                    team_skip: false,
+                    r#type: ObjectType::Gate,
                     ..Default::default()
                 }
             },
@@ -101,7 +101,7 @@ impl Object {
             ObjectType::Container(_) => {
                 panic!("please use Object::new_container function instead");
             }
-            
+
         }
 
     }

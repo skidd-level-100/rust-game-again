@@ -4,7 +4,7 @@
 # Mechanics (almost all incomplete)
 
 ## Stacking Mechanic
-All items/objects stack up to a HUGE number (to be decided).
+All items/objects stack up to usize::MAX. (DONE)
 
 all stats are multiplied by count.
 
@@ -15,25 +15,35 @@ armor is calculated as (damage taken - armor) (limited to 0) and can only stack 
 
 ## Crafting
 
-putting the correct items in a container will combine into a complex items (ie sword) once per tick and shoot the item one space in Direction
+putting the correct items in a container will combine into a complex items (ie sword) once per tick and shoot the item one space in Direction 
+    - fallback to near available space if Direction is blocked all else fails just adds it to self.
 
-## Cycles
+## Cycle
 A set amount of ticks, this is called a cycle.
 
 ## Portals
 
 every cycle all regions are paused and NPCs are moved between threads (Regions).
 
+    - perhaps N ticks pass between each npc being added to let them space out
+
 NPCs that touch portals are sent to another thread once the game completes a cycle.
 
-## Region Lifecycle
+## Resource aquisition
+
 every region generates resources inside based on trends set either manually or randomly.
 
-every region will have a time limit in game ticks.
+you cant craft resource generators for all basic resources, rarer resource generators cost more in both crafting complexity and resources.
 
-once a region dies invulnerable instant death spikes will slowly converge to the portal, forcing NPCs out.
+## team_skip
 
-once the area is filled the generation trends are either re-randomized or the region is reset to the manually defined settings.
+this only applies to the Gate Object right now but it will allow for travel across multiple nodes in one move
+
+Npc -> GGGGG -> 6 moves right using one tick
+
+if gate exit is blocked by solid either:
+    - add map wrapping/teleportation
+    - block the move
 
 # AI usage
 
