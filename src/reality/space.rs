@@ -18,6 +18,7 @@ pub type NpcPortalWait = Vec<NpcInPortal>;
 pub type MultipleNpcs = Vec<Npc>;
 
 #[derive(Clone)]
+#[derive(Hash, PartialEq, Eq)] // for hashtable
 pub struct TwoDimensionalCoordinate {
     pub x: usize,
     pub y: usize
