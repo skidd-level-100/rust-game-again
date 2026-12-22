@@ -65,7 +65,7 @@ impl Region {
         let region_artifact = Region {
 
             active_entitys: ActiveEntitys::with_capacity(settings.max_active_entitys),
-            still_objects: HashMap::new(),
+            still_objects: StillObjects::new(),
             settings: settings.clone(),
             npcs_output_portal: NpcPortalWait::with_capacity(settings.max_active_entitys), 
             npcs_input_next: MultipleNpcs::with_capacity(settings.max_active_entitys / 2),
