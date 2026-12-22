@@ -11,8 +11,6 @@ all stats are multiplied by count.
 For example 10 swords will do 10x the damage of one sword.
 10 bricks have 10x the hp as one brick.
 
-armor is calculated as (damage taken - armor) (limited to 0) and can only stack to 1 below the maximum possible damage (ensure you can die).
-
 ## Crafting
 
 putting the correct items in a container will combine into a complex items (ie sword) once per tick and shoot the item one space in Direction 
