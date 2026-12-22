@@ -40,6 +40,7 @@ this only applies to the Gate Object right now but it will allow for travel acro
 Npc -> GGGGG -> 6 moves right using one tick
 
 if gate exit is blocked by solid either:
+
     - add map wrapping/teleportation
     - block the move
 
