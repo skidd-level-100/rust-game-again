@@ -14,7 +14,7 @@ impl Brain {
     pub fn new() -> Brain {
         
         return Brain {
-            chosen_action: Action::Step(Direction::Still),
+            chosen_action: Action::Step(Direction::Still), // default move is to stay Still
         }
 
     }

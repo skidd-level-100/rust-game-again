@@ -17,14 +17,14 @@ pub enum ObjectType {
 
 pub struct Object {
 
-    health: isize,
-    base_health: isize,
-    team: usize,
-    count: usize,
+    health: isize, // HP of current count
+    base_health: isize, // HP per count
+    team: usize, // cant damage own team
+    count: usize, // how many of them are there?
     location: TwoDimensionalCoordinate,
     facing: Direction,
     invulnerable: bool,
-    team_skip: bool,
+    team_skip: bool, // If own team should teleport through this object
     r#type: ObjectType,
 
 }

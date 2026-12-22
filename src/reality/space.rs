@@ -29,6 +29,9 @@ impl TwoDimensionalCoordinate {
     pub fn get_one_dimensional_coordinate(&self) -> usize {
 
         /*
+
+        // dont know if I want enforcement logic here or elsewhere
+
         if self.x > REGION_DIMENSIONS - 1 {
             self.x = REGION_DIMENSIONS - 1
         }
@@ -37,7 +40,7 @@ impl TwoDimensionalCoordinate {
             self.y = REGION_DIMENSIONS - 1
         }
         */
-        self.x * REGION_DIMENSIONS + self.y
+        self.x * REGION_DIMENSIONS + self.y // x is row y is collumn
     }
 }
 
@@ -72,8 +75,8 @@ pub struct EntityId {
 impl EntityId {
     pub fn new() -> EntityId {
         EntityId {
-            index: 0,
-            r#type: NpcOrObject::Blank,
+            index: 0, // where in the vector
+            r#type: NpcOrObject::Blank, // which Vector? object or Npc
         }
     }
 }
@@ -90,6 +93,7 @@ pub struct Region {
     //all objects
     objects: MultipleObjects,
 
+    // Thread input/output system
     npcs_output_portal: NpcPortalWait,
     npcs_input_next: MultipleNpcs,
     
@@ -105,17 +109,19 @@ impl Region {
             objects: MultipleObjects::with_capacity(MAX_OBJECTS_PER_REGION),
             fun_objects: TickingObjects::with_capacity(MAX_OBJECTS_PER_REGION),
             npcs: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION),
-            npcs_output_portal: NpcPortalWait::with_capacity(MAX_NPCS_PER_REGION),
+            npcs_output_portal: NpcPortalWait::with_capacity(MAX_NPCS_PER_REGION), 
             npcs_input_next: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION/2),
         };
 
         return region_artifact;
     }
 
+    // will check for Npcs in npcs_input_next and incarnate them into Self
     pub fn check_new_npcs(&mut self){
         todo!("can't add npcs yet!");
     }
 
+    // scans for dead Objects/entitys and deletes them
     pub fn delete_dead(&mut self){
         todo!("nothing can die yet!");
     }
