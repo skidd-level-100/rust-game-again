@@ -10,7 +10,6 @@ pub use crate::reality::{MAX_NPCS_PER_REGION, MAX_OBJECTS_PER_REGION, REGION_DIM
 use crate::reality::space::matter::Object;
 
 pub type MultipleObjects = Vec<Object>;
-pub type TickingObjects = Vec<EntityId>; // keeps track of objects that need to tick often
 
 pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
 pub type NpcPortalWait = Vec<NpcInPortal>;
@@ -86,12 +85,12 @@ pub struct Region {
     // collision/interaction lookup table
     plane: [EntityId; TOTAL_SPACE_PER_REGION],
     
-    //I might be able to avoid looping over the entire objects field. 
-    fun_objects: TickingObjects,
     //Npcs
     npcs: MultipleNpcs,
-    //all objects
+    //all still objects
     objects: MultipleObjects,
+    //I might be able to avoid looping over the entire objects field. 
+    fun_objects: MultipleObjects,
 
     // Thread input/output system
     npcs_output_portal: NpcPortalWait,
@@ -107,7 +106,7 @@ impl Region {
         let region_artifact = Region {
             plane: [EntityId::new(); TOTAL_SPACE_PER_REGION],
             objects: MultipleObjects::with_capacity(MAX_OBJECTS_PER_REGION),
-            fun_objects: TickingObjects::with_capacity(MAX_OBJECTS_PER_REGION),
+            fun_objects: MultipleObjects::with_capacity(MAX_OBJECTS_PER_REGION),
             npcs: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION),
             npcs_output_portal: NpcPortalWait::with_capacity(MAX_NPCS_PER_REGION), 
             npcs_input_next: MultipleNpcs::with_capacity(MAX_NPCS_PER_REGION/2),
