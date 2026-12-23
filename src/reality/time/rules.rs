@@ -26,7 +26,7 @@ pub fn can_move(space: Option<&NpcOrObject>) -> bool {
 
 pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
     match space {
-        // you cant use a sword on nothing
+        // you cant use a sword on nothing and armor is a passive.
         None => {
             match item_type {
                 ItemType::Sword | ItemType::Armor => false,
@@ -52,26 +52,10 @@ pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
 
 // this kinda sucks but oh well.
 fn item_type_match_object_type(item_type: &ItemType, object_type: &ObjectType) -> bool {
-
-    match item_type {
-        ItemType::Brick => {
-            match object_type {
-                ObjectType::Brick => true,
-                _ => false,
-            }
-        },
-        ItemType::Gate => {
-            match object_type {
-                ObjectType::Gate => true,
-                _ => false,
-            }
-        },
-        ItemType::Spike => {
-            match object_type {
-                ObjectType::Spike => true,
-                _ => false,
-            }
-        }, 
-        _ => false // the rest are either not objects or not items.
+    match (item_type, object_type) {
+        (ItemType::Brick, ObjectType::Brick) => true,
+        (ItemType::Gate, ObjectType::Gate) => true,
+        (ItemType::Spike, ObjectType::Spike) => true,
+        _ => false,
     }
 }
