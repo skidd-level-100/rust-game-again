@@ -21,7 +21,7 @@ pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act:
 
         Action::Move => can_move(check_space),
         Action::UseItem(item_type) => can_use_item(check_space, &item_type),
-        Action::Drop(inv) => todo!("havent implemented item dropping!"),
+        Action::Drop(inv) => can_drop(check_space),
     }
 
 }
@@ -80,4 +80,20 @@ fn item_type_match_object_type(item_type: &ItemType, object_type: &ObjectType) -
         (ItemType::Spike, ObjectType::Spike) => true,
         _ => false,
     }
+}
+
+
+fn can_drop (space: Option<&NpcOrObject>) -> bool {
+
+    match space {
+        None => true,
+        Some(NpcOrObject::Object(obj)) => {
+            match obj.r#type {
+                ObjectType::Container(_) => true,
+                _ => false,
+            }
+        },
+        _ => false
+    }
+
 }
