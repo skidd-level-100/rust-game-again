@@ -32,7 +32,7 @@ fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Act
     let region_bounds = region.settings.get_bounds();
 
     // 1. check the destination is within region bounds
-    if (to.x > region_bounds.x || to.y > region_bounds.y) {
+    if (to.x >= region_bounds.x || to.y >= region_bounds.y) {
         return false; // out of bounds, move not possible
     }
 
