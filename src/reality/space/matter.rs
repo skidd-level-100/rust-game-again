@@ -137,4 +137,8 @@ impl Object {
         return &self.r#type
     }
 
+    pub fn add_count(&mut self, count: usize){
+        self.count = self.count.saturating_add(count);
+    }
+
 }

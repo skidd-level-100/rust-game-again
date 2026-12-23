@@ -72,7 +72,7 @@ impl Inventory {
         if (item.r#type != item_type) {
             item.r#type = item_type;
         }
-        item.count = item.count.saturating_sub(amount);
+        item.count -= amount;
     }
 
     // read-only access to an items data

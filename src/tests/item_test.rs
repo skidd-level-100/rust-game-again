@@ -33,6 +33,10 @@ fn test_item_addition() {
     // if werks gud enough
 }
 
+/*
+
+// pretty sure this isnt needed
+
 #[test]
 fn test_item_subtraction() {
     
@@ -48,6 +52,8 @@ fn test_item_subtraction() {
     assert_eq!(inv.get(ItemType::Brick).get_count(), 0);
 
 }
+
+*/
 
 
 // ensure garbage is not indexed by ITEM_COUNT

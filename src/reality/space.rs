@@ -125,6 +125,12 @@ impl Region {
         return self.all_nodes.get_mut(&coords);
     }
 
+    pub fn insert_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject){
+
+        self.all_nodes.insert(location.clone(), node);
+
+    }
+
     // will check for Npcs in npcs_input_next and incarnate them into self.all_nodes
     pub fn check_portal_input(&mut self){
         todo!("haven't implemented portal input system!");

@@ -19,7 +19,7 @@ pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act:
 
         Action::Move => can_move(check_space),
         Action::UseItem(item_type) => can_use_item(check_space, &item_type),
-        _ => todo!("havent implemented physics!"),
+        Action::Drop(inv) => todo!("havent implemented item dropping!"),
     }
 
 }

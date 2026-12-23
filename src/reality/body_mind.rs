@@ -28,6 +28,10 @@ impl Npc {
         }
     }
 
+    pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize){
+        todo!("hevent implemented Containers yet!")
+    }
+
     fn face(&mut self, dir: Direction) {
 
         self.body.facing = dir;
@@ -39,6 +43,7 @@ impl Npc {
 pub enum Action {
 
     Move, // also used for interaction (picking up container/ taking damage from spike)
-    UseItem(ItemType) // use sword to attack, use block to place
+    UseItem(ItemType), // use sword to attack, use block to place
+    Drop(Inventory),
 
 }
