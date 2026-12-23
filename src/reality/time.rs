@@ -27,11 +27,9 @@ pub fn tick(mut region: Region) -> Region {
     return region
 }
 
-fn physically_possible (region: &Region, from: &TwoDimensionalCoordinate, in_direction: Direction, act: Action ) -> bool {
+fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Action ) -> bool {
     
     let region_bounds = region.settings.get_bounds();
-
-    let to = from.pretend_shift(in_direction);
 
     // 1. check the destination is within region bounds
     if (to.x > region_bounds.x || to.y > region_bounds.y) {
@@ -42,9 +40,7 @@ fn physically_possible (region: &Region, from: &TwoDimensionalCoordinate, in_dir
 
     // this is going to be ugly.
     match act {
-        _ => todo!(),
+        _ => todo!("havent implemented physics!"),
     }
-
-    todo!("havent implemented physics!")
 
 }   

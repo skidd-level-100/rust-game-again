@@ -116,12 +116,12 @@ impl Region {
     }
 
     // lets you read a space in all_nodes
-    pub fn get_pos_ro(&self, coords: TwoDimensionalCoordinate) -> Option<&NpcOrObject> {
+    pub fn get_pos_ro(&self, coords: &TwoDimensionalCoordinate) -> Option<&NpcOrObject> {
         return self.all_nodes.get(&coords);
     }
 
     // lets you read/write a space in all_nodes
-    pub fn get_pos_rw(&mut self, coords: TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
+    pub fn get_pos_rw(&mut self, coords: &TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
         return self.all_nodes.get_mut(&coords);
     }
 
