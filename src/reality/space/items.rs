@@ -59,6 +59,11 @@ impl Inventory {
 
     // adds `amount` of the given item type to the inventory.
     pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
+
+        if (amount < 1 ) {
+            return
+        }
+
         // clamp this item's stack at usize::MAX
         let mut item = &mut self.items[item_type as usize];
         if (item.r#type != item_type) {
@@ -80,6 +85,12 @@ impl Inventory {
         
         return &self.items[item_type as usize];
 
+    }
+
+    pub fn consume_inv(&mut self, other_inv: Inventory){
+        for (i, item) in other_inv.items.iter().enumerate() {
+            self.add_item(item.r#type, item.count);
+        }
     }
 
 }

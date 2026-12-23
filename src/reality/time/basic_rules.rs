@@ -3,6 +3,8 @@ use crate::reality::space::items::{Item, ItemType};
 use crate::reality::body_mind::Action;
 use crate::reality::space::matter::ObjectType;
 
+
+// is this action at this coordinate possible?
 pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Action ) -> bool {
     
     let region_bounds = region.settings.get_bounds();
@@ -32,9 +34,7 @@ fn can_move(space: Option<&NpcOrObject>) -> bool {
         Some(NpcOrObject::Npc(_)) => false,
         Some(NpcOrObject::Object(obj)) => {
 
-            let obj_type = obj.get_type();
-
-            match obj_type {
+            match obj.r#type {
 
                 ObjectType::Brick | ObjectType::Body => false,
                 _ => true, // you can attempt to move into things like spike but you want move and instead take damage. doors you will skip through.
@@ -66,8 +66,7 @@ fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
         // can attempt to place object? 
         Some(NpcOrObject::Object(obj)) => {
 
-            let object_type = obj.get_type();
-            return item_type_match_object_type(item_type, object_type);
+            return item_type_match_object_type(item_type, &obj.r#type);
 
         }
     }

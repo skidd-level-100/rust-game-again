@@ -9,6 +9,7 @@ use std::hash::{Hash, Hasher};
 use crate::reality::{MAX_COORDINATE_ALLOWED, MAX_AREA_IN_REGION};
 use crate::reality::body_mind::Npc;
 use crate::reality::space::matter::Object;
+use crate::reality::time::basic_rules::physically_possible;
 
 pub type AllNodes = HashMap<TwoDimensionalCoordinate, NpcOrObject>;
 
@@ -125,10 +126,18 @@ impl Region {
         return self.all_nodes.get_mut(&coords);
     }
 
-    pub fn insert_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject){
-
-        self.all_nodes.insert(location.clone(), node);
-
+    //if werks return true
+    pub fn set_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject) -> bool {
+        
+        // technically yhe code in apply_placement already checks that its in a None but it seemed dumb to leave a pub function that can break stuff.
+        // ensure placement on None otherwise dont place and return false.
+        match self.get_pos_ro(location) {
+            None => {
+                self.all_nodes.insert(location.clone(), node);
+                return true
+            },
+            _ => return false
+        };
     }
 
     // will check for Npcs in npcs_input_next and incarnate them into self.all_nodes

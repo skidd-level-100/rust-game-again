@@ -28,8 +28,21 @@ impl Npc {
         }
     }
 
-    pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize){
-        todo!("hevent implemented Containers yet!")
+    pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize) -> Option<Inventory> {
+        
+        let inv_has = self.inventory.get(item_type).get_count();
+
+        if (inv_has < amount) {
+            return None
+        }
+
+        self.inventory.lose_item(item_type, amount);
+
+        let mut new_inv = Inventory::new();
+        new_inv.add_item(item_type, amount);
+
+        return Some(new_inv)
+        
     }
 
     fn face(&mut self, dir: Direction) {

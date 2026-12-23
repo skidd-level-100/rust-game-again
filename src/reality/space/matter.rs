@@ -26,7 +26,7 @@ pub struct Object {
     location: TwoDimensionalCoordinate,
     invulnerable: bool,
     team_skip: bool, // If own team should teleport through this object
-    r#type: ObjectType,
+    pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
 
 }
 
@@ -44,7 +44,7 @@ impl Default for Object {
             location: TwoDimensionalCoordinate{x:1,y:1}, // set by region or manually
             invulnerable: false,
             team_skip: true,
-            r#type: ObjectType::Spike,
+            r#type: ObjectType::Spike, 
         }
     }
 }
@@ -131,10 +131,8 @@ impl Object {
             invulnerable: true, // when you run into it you will combine it into your inventory.
             ..Default::default()
         }
-    }
+    
 
-    pub fn get_type(&self) -> &ObjectType {
-        return &self.r#type
     }
 
     pub fn add_count(&mut self, count: usize){

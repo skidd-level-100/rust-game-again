@@ -1,4 +1,4 @@
-// space change operations
+// space change operations: Do this action at this space.
 
 use crate::reality::space::{Region, TwoDimensionalCoordinate}; 
 use crate::reality::space::items::{Item, ItemType, Inventory};
@@ -35,9 +35,9 @@ pub fn apply_placement(
             let mut obj = Object::new_boring(obj_type);
             obj.add_count(amount);
 
-            let insert_this_node = NpcOrObject::Object(obj);
+            let place_this_node = NpcOrObject::Object(obj);
 
-            region.insert_node(location, insert_this_node);
+            region.set_node(location, place_this_node);
 
         },
         Some(NpcOrObject::Object(obj)) => {
@@ -53,9 +53,41 @@ pub fn apply_placement(
 
 }
 
-pub fn make_container(
+
+// if werks return true
+pub fn put_container(
     inv: Inventory,
-    location: &TwoDimensionalCoordinate
-) {
-    todo!("containers not implemented yet!")
+    location: &TwoDimensionalCoordinate,
+    region: &mut Region
+) -> bool
+{
+    
+    let mut space = region.get_pos_rw(location);
+
+    match space {
+
+        None => {
+
+            let container = Object::new_container(inv);
+            
+            let place_this_node = NpcOrObject::Object(container);
+
+            return region.set_node(location, place_this_node);
+
+        },
+        Some(NpcOrObject::Object(obj)) => {
+
+            match obj.r#type {
+                ObjectType::Container(ref mut og_inv) => {
+                    og_inv.consume_inv(inv);
+                    return true
+                },
+                _ => return false
+            }
+
+        },
+        _ => false
+
+    }
+
 }
