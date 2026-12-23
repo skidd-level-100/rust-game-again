@@ -48,7 +48,6 @@ impl Item {
 
 pub struct Inventory{
     items: Items,
-    check_crafting: bool,
 }
 
 impl Inventory {
@@ -60,7 +59,6 @@ impl Inventory {
 
         return Inventory {
             items,
-            check_crafting: true, // game loop checks if it can craft an item (for containers)
         }
 
     }   
@@ -72,7 +70,6 @@ impl Inventory {
         if (item.r#type != item_type) {
             item.r#type = item_type;
         }
-        self.check_crafting = true; // next loop checks if it can make an item.
         item.count = item.count.saturating_add(amount);
     }
 

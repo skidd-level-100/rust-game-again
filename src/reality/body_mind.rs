@@ -25,13 +25,20 @@ impl Npc {
             inventory: Inventory::new(),
         }
     }
+
+    fn face(&mut self, dir: Direction) {
+
+        self.body.facing = dir;
+
+    }
+
 }
 
 pub enum Action {
 
-    Attack,
-    Place,
-    Step(Direction),
+    Attack(usize),
+    Place(Object),
+    Step,
     UseItem(ItemType)
 
 }

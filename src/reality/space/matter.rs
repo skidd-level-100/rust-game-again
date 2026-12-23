@@ -5,7 +5,7 @@ use crate::reality::space::items::{ItemType, Inventory};
 
 pub enum ObjectType {
 
-    MovingSpike(Direction),
+    MovingSpike,
     Portal(Destination), // Destination is what area number to move to.
     Container(Inventory),
     Spike,
@@ -17,12 +17,13 @@ pub enum ObjectType {
 
 pub struct Object {
 
+    pub facing: Direction,
+    skip_tick: bool, // skip the current tick
     health: isize, // HP of current count
     base_health: isize, // HP per count
     team: usize, // cant damage own team
     count: usize, // how many of them are there?
     location: TwoDimensionalCoordinate,
-    facing: Direction,
     invulnerable: bool,
     team_skip: bool, // If own team should teleport through this object
     r#type: ObjectType,
@@ -34,6 +35,7 @@ pub struct Object {
 impl Default for Object {
     fn default() -> Object {
         Object {
+            skip_tick: true,
             health: 5,
             base_health: 5,
             team: 0,
@@ -60,7 +62,7 @@ impl Object {
                     ..Default::default()
                 }
             },
-            ObjectType::MovingSpike(_) => {
+            ObjectType::MovingSpike => {
                 panic!("please use Object::new_moving_spike() function instead");
             },
             ObjectType::Portal(_) => {
@@ -91,6 +93,7 @@ impl Object {
                 let base_hp = 20;
 
                 return Object {
+                    facing: Direction::Still,
                     health: base_hp,
                     base_health: base_hp,
                     team: 1,
@@ -106,10 +109,12 @@ impl Object {
 
     }
 
-    pub fn new_moving_spike(direction: Direction) -> Object {
+    pub fn new_moving_spike(dir: Direction) -> Object {
 
         return Object {
-            r#type: ObjectType::MovingSpike(direction),
+            skip_tick: false,
+            facing: dir,
+            r#type: ObjectType::MovingSpike,
             ..Default::default()
         }
 
@@ -121,7 +126,7 @@ impl Object {
 
     pub fn new_container(inv: Inventory) -> Object {
         return Object {
-
+            skip_tick: false,
             r#type: ObjectType::Container(inv),
             invulnerable: true, // when you run into it you will combine it into your inventory.
             ..Default::default()

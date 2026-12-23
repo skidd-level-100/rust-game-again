@@ -6,12 +6,11 @@ pub mod items;
 use rustc_hash::FxHashMap as HashMap;
 use std::hash::{Hash, Hasher};
 
-use crate::reality::MAX_COORDINATE_ALLOWED;
+use crate::reality::{MAX_COORDINATE_ALLOWED, MAX_AREA_IN_REGION};
 use crate::reality::body_mind::Npc;
 use crate::reality::space::matter::Object;
 
-pub type StillObjects = HashMap<TwoDimensionalCoordinate, Object>;
-pub type ActiveEntitys = HashMap<TwoDimensionalCoordinate, NpcOrObject>;
+pub type AllNodes = HashMap<TwoDimensionalCoordinate, NpcOrObject>;
 
 pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
 
@@ -24,6 +23,37 @@ pub type MultipleNpcs = Vec<Npc>;
 pub struct TwoDimensionalCoordinate {
     pub x: usize,
     pub y: usize
+}
+
+impl TwoDimensionalCoordinate {
+    pub fn pretend_shift(&self, dir: Direction) -> TwoDimensionalCoordinate {
+
+        let mut shifted_coord = self.clone();
+
+        match dir {
+            Direction::PosX => shifted_coord.x += 1,
+            Direction::PosY => shifted_coord.y += 1,
+            Direction::NegX => shifted_coord.x -= 1,
+            Direction::NegY => shifted_coord.y -= 1,
+            Direction::Still => {},
+        }
+
+        return shifted_coord
+
+    }
+
+    pub fn shift(&mut self, dir: Direction) {
+
+        match dir {
+            Direction::PosX => self.x += 1,
+            Direction::PosY => self.y += 1,
+            Direction::NegX => self.x -= 1,
+            Direction::NegY => self.y -= 1,
+            Direction::Still => {},
+        }
+
+    }
+
 }
 
 // according to my LLM default rust hash iterates over every value and calls a hash on it, this clever workaround combines the numbers and then only hashes one.
@@ -54,13 +84,11 @@ pub enum NpcOrObject {
 
 pub struct Region {
 
-    // loop over these every tick
-    active_entitys: ActiveEntitys,
-    //only activated by active entities
-    still_objects: StillObjects,
+    // loop over these every tick >=
+    all_nodes: AllNodes,
 
     //limits / generation trends (WIP)
-    settings: RegionSettings,
+    pub settings: RegionSettings,
 
     // Thread input/output system
     npcs_output_portal: NpcPortalWait,
@@ -73,19 +101,31 @@ impl Region {
     // creates a fresh, empty Region
     pub fn new(settings: RegionSettings) -> Region {
 
+        let bounds = settings.get_bounds(); 
+        let region_area = bounds.x * bounds.y;
+
         let region_artifact = Region {
 
-            active_entitys: ActiveEntitys::with_capacity_and_hasher(settings.max_active_entitys, Default::default()),
-            still_objects: StillObjects::default(),
+            all_nodes: AllNodes::with_capacity_and_hasher(region_area, Default::default()),
             settings: settings.clone(),
-            npcs_output_portal: NpcPortalWait::with_capacity(settings.max_active_entitys), 
-            npcs_input_next: MultipleNpcs::with_capacity(settings.max_active_entitys / 2),
+            npcs_output_portal: NpcPortalWait::with_capacity(region_area), 
+            npcs_input_next: MultipleNpcs::with_capacity(region_area / 2),
         };
 
         return region_artifact
     }
 
-    // will check for Npcs in npcs_input_next and incarnate them into self.active_entitys
+    // lets you read a space in all_nodes
+    pub fn get_pos_ro(&self, coords: TwoDimensionalCoordinate) -> Option<&NpcOrObject> {
+        return self.all_nodes.get(&coords);
+    }
+
+    // lets you read/write a space in all_nodes
+    pub fn get_pos_rw(&mut self, coords: TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
+        return self.all_nodes.get_mut(&coords);
+    }
+
+    // will check for Npcs in npcs_input_next and incarnate them into self.all_nodes
     pub fn check_portal_input(&mut self){
         todo!("haven't implemented portal input system!");
     }
@@ -100,28 +140,46 @@ impl Region {
 #[derive(Clone)]
 pub struct RegionSettings {
 
-    pub max_active_entitys: usize, // once reached portal input is blocked
     bounds: TwoDimensionalCoordinate, // cant get past these coords
+    npc_count: usize,
+    object_count: usize,
 
 }
 
 //getters
 impl RegionSettings {
 
-    pub fn new(bounds: TwoDimensionalCoordinate, max_active_entitys: usize) -> RegionSettings {
+    pub fn new(bounds: TwoDimensionalCoordinate) -> RegionSettings {
 
         if ( bounds.x > MAX_COORDINATE_ALLOWED || bounds.y > MAX_COORDINATE_ALLOWED){
             panic!("Region is WAY to big in order for hashing to work fast max area is {}, but you may increase this.", MAX_COORDINATE_ALLOWED);
         }
 
         return RegionSettings {
-            max_active_entitys: max_active_entitys,
             bounds: bounds,
+            npc_count: 0,
+            object_count: 0,
         }
     }
 
     pub fn get_bounds(&self) -> &TwoDimensionalCoordinate {
         return &self.bounds
+    }
+
+    pub fn add_object_count(&mut self, count: usize) {
+        self.object_count += count;
+    }
+
+    pub fn get_object_count(&self) -> &usize {
+        return &self.object_count;
+    }
+
+    pub fn add_npc_count(&mut self, count: usize) {
+        self.npc_count += count;
+    }
+
+    pub fn get_npc_count(&self) -> &usize {
+        return &self.npc_count;
     }
 
 }

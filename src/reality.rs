@@ -11,7 +11,8 @@ use crate::reality::space::{Region, RegionSettings, TwoDimensionalCoordinate};
 
 pub const REGION_COUNT: usize = 32; // maximum allowed Destination (Region id)
 
-pub const MAX_COORDINATE_ALLOWED: usize = 65536; // max coord allowed for Region axi (because hashing) and make sure it stays a power of 2.
+pub const MAX_COORDINATE_ALLOWED: usize = 1024; // max coord allowed for Region axi (because hashing) and make sure it stays a power of 2 and below 65535.
+pub const MAX_AREA_IN_REGION: usize = MAX_COORDINATE_ALLOWED * MAX_COORDINATE_ALLOWED;
 
 // ---------------------------------------------------------------
 
@@ -40,13 +41,10 @@ impl World {
 
         };
 
-
-        let max_active_entitys = 2000;
-
         for i in 0..REGION_COUNT {
             world_artifact.areas.push(
                 Region::new(
-                    RegionSettings::new(TwoDimensionalCoordinate{x:1000,y:1000}, max_active_entitys)
+                    RegionSettings::new(TwoDimensionalCoordinate{x:1000,y:1000})
                 )
             );
         }
