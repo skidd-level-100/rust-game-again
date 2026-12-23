@@ -6,9 +6,9 @@ TODO:
     - create time (game rules)
 
 */
-mod rules;
+mod basic_rules;
 
-use rules::{can_move, can_use_item};
+use basic_rules::{can_move, can_use_item};
 use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction, NpcOrObject}; // in this world time cant exist without space but space can exist without time
 use crate::reality::body_mind::Action;
 use crate::reality::space::matter::ObjectType;
