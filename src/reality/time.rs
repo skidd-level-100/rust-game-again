@@ -8,8 +8,9 @@ TODO:
 */
 
 
-use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction}; // in this world time cant exist without space but space can exist without time
+use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction, NpcOrObject}; // in this world time cant exist without space but space can exist without time
 use crate::reality::body_mind::Action;
+use crate::reality::space::matter::ObjectType;
 
 use rustc_hash::FxHashMap as HashMap;
 
@@ -40,7 +41,32 @@ fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Act
 
     // this is going to be ugly.
     match act {
+
+        Action::Move => {
+            return can_move(operate_on)
+        },
         _ => todo!("havent implemented physics!"),
     }
 
 }   
+
+fn can_move(space: Option<&NpcOrObject>) -> bool {
+
+    match space {
+        None => true,
+        Some(NpcOrObject::Npc(_)) => false,
+        Some(NpcOrObject::Object(obj)) => {
+
+            let obj_type = obj.get_type();
+
+            match obj_type {
+
+                ObjectType::Brick | ObjectType::Body => false,
+                _ => true,
+
+            }
+
+        }
+    }
+
+}

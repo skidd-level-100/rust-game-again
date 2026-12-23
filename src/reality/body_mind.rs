@@ -38,7 +38,7 @@ pub enum Action {
 
     Attack(usize),
     Place(Object),
-    Move,
+    Move, // also used for interaction (picking up container/ taking damage from spike)
     UseItem(ItemType)
 
 }

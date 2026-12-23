@@ -132,4 +132,9 @@ impl Object {
             ..Default::default()
         }
     }
+
+    pub fn get_type(&self) -> &ObjectType {
+        return &self.r#type
+    }
+
 }
