@@ -38,7 +38,7 @@ pub enum Action {
 
     Attack(usize),
     Place(Object),
-    Step,
+    Move,
     UseItem(ItemType)
 
 }
