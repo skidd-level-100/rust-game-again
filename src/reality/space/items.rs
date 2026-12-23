@@ -22,7 +22,6 @@ pub struct Item {
 
     r#type: ItemType,
     count: usize,
-    subtract_on_use: bool,
 
 }
 
@@ -32,11 +31,6 @@ impl Item {
         Item {
             r#type: item_type,
             count: 0,
-            // blocks/placeables consume on use, utils are perm
-            subtract_on_use: match item_type {
-                ItemType::Spike | ItemType::Brick | ItemType::Gate => true,
-                _ => false,
-            },
         }
     }
 

@@ -1,10 +1,31 @@
-use crate::reality::space::NpcOrObject;
+use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction, NpcOrObject}; // in this world time cant exist without space but space can exist without time
+use crate::reality::space::items::{Item, ItemType};
+use crate::reality::body_mind::Action;
 use crate::reality::space::matter::ObjectType;
-use crate::reality::space::items::ItemType;
 
+pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Action ) -> bool {
+    
+    let region_bounds = region.settings.get_bounds();
+
+    // 1. check the destination is within region bounds
+    if (to.x >= region_bounds.x || to.y >= region_bounds.y) {
+        return false; // out of bounds, move not possible
+    }
+
+    let check_space = region.get_pos_ro(to);
+
+    // this is going to be ugly.
+    match act {
+
+        Action::Move => can_move(check_space),
+        Action::UseItem(item_type) => can_use_item(check_space, &item_type),
+        _ => todo!("havent implemented physics!"),
+    }
+
+}
 
 // can something move into this space?
-pub fn can_move(space: Option<&NpcOrObject>) -> bool {
+fn can_move(space: Option<&NpcOrObject>) -> bool {
 
     match space {
         None => true,
@@ -26,7 +47,7 @@ pub fn can_move(space: Option<&NpcOrObject>) -> bool {
 }
 
 // can this item be used on this space?
-pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
+fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
     match space {
         // you cant use a sword on nothing and armor is a passive.
         None => {
