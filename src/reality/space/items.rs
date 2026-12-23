@@ -88,7 +88,7 @@ impl Inventory {
     }
 
     pub fn consume_inv(&mut self, other_inv: Inventory){
-        for (i, item) in other_inv.items.iter().enumerate() {
+        for item in other_inv.items.iter() {
             self.add_item(item.r#type, item.count);
         }
     }
