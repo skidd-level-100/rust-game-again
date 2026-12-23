@@ -29,7 +29,7 @@ pub struct TwoDimensionalCoordinate {
 impl Hash for TwoDimensionalCoordinate {
     fn hash<H: Hasher>(&self, state: &mut H) {
         // Pack x into the high bits, y into the low bits
-        let combined = (self.x << 16) | self.y; //TODO actaully learn WTF is going on here, currently the LLM is doing the heavy lifting.
+        let combined = (self.x << 16) | self.y; //TODO actaully learn WTF is going on here, currently the LLM is doing *most* of the heavy lifting.
         combined.hash(state);
     }
 }
