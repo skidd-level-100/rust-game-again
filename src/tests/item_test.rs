@@ -74,3 +74,27 @@ fn test_garbage_item_sub() {
     inv.lose_item(ItemType::Garbage, 72);
 
 }
+
+// inventory merging
+
+#[test]
+fn test_merg_inventory(){
+
+    let mut inv_main = Inventory::new();
+    let mut inv_consumed = Inventory::new();
+
+    inv_main.add_item(ItemType::Brick, 67);
+    inv_main.add_item(ItemType::Spike, 67);
+
+    inv_consumed.add_item(ItemType::Sword, 3);
+    inv_consumed.add_item(ItemType::Armor, 10);
+    inv_consumed.add_item(ItemType::Brick, 2);
+
+    inv_main.consume_inv(inv_consumed);
+
+    assert_eq!(inv_main.get(ItemType::Brick).get_count(), 69);
+    assert_eq!(inv_main.get(ItemType::Spike).get_count(), 67);
+    assert_eq!(inv_main.get(ItemType::Sword).get_count(), 3);
+    assert_eq!(inv_main.get(ItemType::Armor).get_count(), 10);
+
+}
