@@ -17,12 +17,14 @@ pub struct Npc {
 impl Npc {
 
     pub fn new() -> Npc {
+        let mut inv = Inventory::new();
+        inv.add_item(ItemType::Sword, 1);
 
         return Npc {
             texture: None,
             brain: Brain::new(),
             body: Object::new_boring(ObjectType::Body),
-            inventory: Inventory::new(),
+            inventory: inv,
         }
     }
 
@@ -36,9 +38,7 @@ impl Npc {
 
 pub enum Action {
 
-    Attack(usize),
-    Place(Object),
     Move, // also used for interaction (picking up container/ taking damage from spike)
-    UseItem(ItemType)
+    UseItem(ItemType) // use sword to attack, use block to place
 
 }

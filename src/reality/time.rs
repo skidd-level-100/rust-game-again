@@ -6,11 +6,13 @@ TODO:
     - create time (game rules)
 
 */
+mod rules;
 
-
+use rules::{can_move, can_use_item};
 use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction, NpcOrObject}; // in this world time cant exist without space but space can exist without time
 use crate::reality::body_mind::Action;
 use crate::reality::space::matter::ObjectType;
+use crate::reality::space::items::{Item, ItemType};
 
 use rustc_hash::FxHashMap as HashMap;
 
@@ -37,36 +39,14 @@ fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Act
         return false; // out of bounds, move not possible
     }
 
-    let operate_on = region.get_pos_ro(to);
+    let check_space = region.get_pos_ro(to);
 
     // this is going to be ugly.
     match act {
 
-        Action::Move => {
-            return can_move(operate_on)
-        },
+        Action::Move => can_move(check_space),
+        Action::UseItem(item_type) => can_use_item(check_space, &item_type),
         _ => todo!("havent implemented physics!"),
-    }
-
-}   
-
-fn can_move(space: Option<&NpcOrObject>) -> bool {
-
-    match space {
-        None => true,
-        Some(NpcOrObject::Npc(_)) => false,
-        Some(NpcOrObject::Object(obj)) => {
-
-            let obj_type = obj.get_type();
-
-            match obj_type {
-
-                ObjectType::Brick | ObjectType::Body => false,
-                _ => true,
-
-            }
-
-        }
     }
 
 }

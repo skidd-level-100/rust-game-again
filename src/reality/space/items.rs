@@ -8,7 +8,7 @@ pub enum ItemType {
     Sword,
     Armor,
     Brick,
-    Door,
+    Gate,
     Spike,
     Garbage,
 
@@ -34,7 +34,7 @@ impl Item {
             count: 0,
             // blocks/placeables consume on use, utils are perm
             subtract_on_use: match item_type {
-                ItemType::Spike | ItemType::Brick | ItemType::Door => true,
+                ItemType::Spike | ItemType::Brick | ItemType::Gate => true,
                 _ => false,
             },
         }
