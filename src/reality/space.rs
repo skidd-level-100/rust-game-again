@@ -26,6 +26,7 @@ pub struct TwoDimensionalCoordinate {
     pub y: usize
 }
 
+// according to my LLM default rust hash iterates over every value and calls a hash on it, this clever workaround combines the numbers and then only hashes one.
 impl Hash for TwoDimensionalCoordinate {
     fn hash<H: Hasher>(&self, state: &mut H) {
         // Pack x into the high bits, y into the low bits
