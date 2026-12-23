@@ -33,8 +33,8 @@ impl TwoDimensionalCoordinate {
         match dir {
             Direction::PosX => shifted_coord.x += 1,
             Direction::PosY => shifted_coord.y += 1,
-            Direction::NegX => shifted_coord.x -= 1,
-            Direction::NegY => shifted_coord.y -= 1,
+            Direction::NegX => shifted_coord.x = shifted_coord.x.saturating_sub(1),
+            Direction::NegY => shifted_coord.y = shifted_coord.y.saturating_sub(1),
             Direction::Still => {},
         }
 
@@ -47,8 +47,8 @@ impl TwoDimensionalCoordinate {
         match dir {
             Direction::PosX => self.x += 1,
             Direction::PosY => self.y += 1,
-            Direction::NegX => self.x -= 1,
-            Direction::NegY => self.y -= 1,
+            Direction::NegX => self.x = self.x.saturating_sub(1),
+            Direction::NegY => self.y = self.y.saturating_sub(1),
             Direction::Still => {},
         }
 
