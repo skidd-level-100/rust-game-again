@@ -34,7 +34,6 @@ impl Hash for TwoDimensionalCoordinate {
     }
 }
 
-
 pub enum Direction {
 
     PosX,
