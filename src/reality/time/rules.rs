@@ -29,8 +29,7 @@ pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
         // you cant use a sword on nothing
         None => {
             match item_type {
-                ItemType::Sword => false,
-                ItemType::Armor => panic!("attempted to use passive item 'Armor' "),
+                ItemType::Sword | ItemType::Armor => false,
                 _ => true,
             }
         },
