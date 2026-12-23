@@ -3,6 +3,7 @@ use crate::reality::space::matter::ObjectType;
 use crate::reality::space::items::ItemType;
 
 
+// can something move into this space?
 pub fn can_move(space: Option<&NpcOrObject>) -> bool {
 
     match space {
@@ -24,6 +25,7 @@ pub fn can_move(space: Option<&NpcOrObject>) -> bool {
 
 }
 
+// can this item be used on this space?
 pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
     match space {
         // you cant use a sword on nothing and armor is a passive.
