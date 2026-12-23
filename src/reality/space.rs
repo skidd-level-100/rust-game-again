@@ -4,7 +4,9 @@ pub mod matter;
 pub mod items;
 
 use std::collections::HashMap;
+use std::hash::{Hash, Hasher};
 
+use crate::reality::MAX_COORDINATE_ALLOWED;
 use crate::reality::body_mind::Npc;
 use crate::reality::space::matter::Object;
 
@@ -18,11 +20,20 @@ pub type NpcPortalWait = Vec<NpcInPortal>;
 pub type MultipleNpcs = Vec<Npc>;
 
 #[derive(Clone)]
-#[derive(Hash, PartialEq, Eq)] // for hashtable
+#[derive(PartialEq, Eq)] // for hashtable
 pub struct TwoDimensionalCoordinate {
     pub x: usize,
     pub y: usize
 }
+
+impl Hash for TwoDimensionalCoordinate {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        // Pack x into the high bits, y into the low bits
+        let combined = (self.x << 16) | self.y; //TODO actaully learn WTF is going on here, currently the LLM is doing the heavy lifting.
+        combined.hash(state);
+    }
+}
+
 
 pub enum Direction {
 
@@ -90,6 +101,27 @@ impl Region {
 pub struct RegionSettings {
 
     pub max_active_entitys: usize, // once reached portal input is blocked
-    pub bounds: TwoDimensionalCoordinate, // cant get past these coords
+    bounds: TwoDimensionalCoordinate, // cant get past these coords
+
+}
+
+//getters
+impl RegionSettings {
+
+    pub fn new(bounds: TwoDimensionalCoordinate, max_active_entitys: usize) -> RegionSettings {
+
+        if ( bounds.x > MAX_COORDINATE_ALLOWED || bounds.y > MAX_COORDINATE_ALLOWED){
+            panic!("Region is WAY to big in order for hashing to work fast max area is {}, but you may increase this.", MAX_COORDINATE_ALLOWED);
+        }
+
+        return RegionSettings {
+            max_active_entitys: max_active_entitys,
+            bounds: bounds,
+        }
+    }
+
+    pub fn get_bounds(&self) -> &TwoDimensionalCoordinate {
+        return &self.bounds
+    }
 
 }
