@@ -3,7 +3,7 @@
 pub mod matter;
 pub mod items;
 
-use std::collections::HashMap;
+use rustc_hash::FxHashMap as HashMap;
 use std::hash::{Hash, Hasher};
 
 use crate::reality::MAX_COORDINATE_ALLOWED;
@@ -75,14 +75,14 @@ impl Region {
 
         let region_artifact = Region {
 
-            active_entitys: ActiveEntitys::with_capacity(settings.max_active_entitys),
-            still_objects: StillObjects::new(),
+            active_entitys: ActiveEntitys::with_capacity_and_hasher(settings.max_active_entitys, Default::default()),
+            still_objects: StillObjects::default(),
             settings: settings.clone(),
             npcs_output_portal: NpcPortalWait::with_capacity(settings.max_active_entitys), 
             npcs_input_next: MultipleNpcs::with_capacity(settings.max_active_entitys / 2),
         };
 
-        return region_artifact;
+        return region_artifact
     }
 
     // will check for Npcs in npcs_input_next and incarnate them into self.active_entitys
