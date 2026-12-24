@@ -23,7 +23,12 @@ pub fn can_use_item_on_object(item_type: &ItemType, obj: &Object) -> bool {
     match item_type {
 
         ItemType::Sword => can_whack_object_with_sword(&obj.r#type),
-        _ => item_type == obj.get_object_itemtype() // you can place into objects that match the item type.
+        _ => {
+            match obj.get_object_itemtype() {
+                None => false,
+                Some(obj_item_type) => item_type == obj_item_type
+            }
+        } // you can place into objects that match the item type.
 
     }
 

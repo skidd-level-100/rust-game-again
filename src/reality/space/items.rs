@@ -10,12 +10,11 @@ pub enum ItemType {
     Brick,
     Gate,
     Spike,
-    Garbage,
 
 }
 // dont count Garbage its a placeholder for Inventory::new()
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
-type Items = [Item; ITEM_COUNT];
+type Items = [Option<Item>; ITEM_COUNT];
 
 #[derive(Clone, Copy, Debug)]
 pub struct Item {
@@ -50,7 +49,7 @@ impl Inventory {
     // creates an empty inventory
    pub fn new() -> Inventory {
 
-       let mut items = [Item::new(ItemType::Garbage); ITEM_COUNT]; // requires Copy + Default-like
+       let mut items = [Some(Item { r#type: ItemType::Brick, count: 0}); ITEM_COUNT]; // requires Copy + Default-like
 
         return Inventory {
             items,
@@ -58,32 +57,38 @@ impl Inventory {
 
     }   
 
+
+    // add or subtract from inv, below it are nicer names for syntax reasons
+    fn change_item_count(&mut self, item_type: ItemType, amount: usize, add_true_sub_false: bool){
+        
+        // 0 means nothing happens
+        if (amount < 1 ) {return}
+
+        let index = item_type as usize;
+        match &mut self.items[index] { // the &mut is BS but works
+            None => {}
+            Some(item) => {
+                item.r#type = item_type;
+                if add_true_sub_false {
+                    item.count = item.count.saturating_add(amount);
+                } else {
+                    item.count = item.count.saturating_sub(amount);
+                }
+            }
+        }
+    }
+
     // adds `amount` of the given item type to the inventory.
     pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
-
-        // 0 means nothing happens
-        if (amount < 1 ) {
-            return
-        }
-
-        // clamp this item's stack at usize::MAX
-        let mut item = &mut self.items[item_type as usize];
-        if (item.r#type != item_type) {
-            item.r#type = item_type;
-        }
-        item.count = item.count.saturating_add(amount);
+        self.change_item_count(item_type, amount, true);
     }
 
     pub fn lose_item(&mut self, item_type: ItemType, amount: usize) {
-        let mut item = &mut self.items[item_type as usize];
-        if (item.r#type != item_type) {
-            item.r#type = item_type;
-        }
-        item.count = item.count.saturating_sub(amount);
+        self.change_item_count(item_type, amount, false);
     }
 
     // read-only access to an items data
-    pub fn get(&self, item_type: ItemType) -> &Item {
+    pub fn get(&self, item_type: ItemType) -> &Option<Item> {
         
         return &self.items[item_type as usize];
 
@@ -91,7 +96,10 @@ impl Inventory {
 
     pub fn consume_inv(&mut self, other_inv: Inventory){
         for item in other_inv.items.iter() {
-            self.add_item(item.r#type, item.count);
+            match item {
+                None => {},
+                Some(item) => self.add_item(item.r#type, item.count),
+            }
         }
     }
 

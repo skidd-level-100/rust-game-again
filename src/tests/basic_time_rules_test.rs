@@ -278,7 +278,10 @@ fn use_node_test() {
                 None => panic!("during node test there was an unexpected None space"),
                 Some(NpcOrObject::Npc(_)) => panic!("during node test there was an unexpected npc in space"),
                 Some(NpcOrObject::Object(obj)) => {
-                    (item_type == obj.get_object_itemtype())
+                    match obj.get_object_itemtype() {
+                        None => false,
+                        Some(obj_type) => (item_type == obj_type)
+                    }
                 }
             };
 

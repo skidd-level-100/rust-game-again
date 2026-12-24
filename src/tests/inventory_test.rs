@@ -1,38 +1,47 @@
 use crate::reality::space::items::{Inventory, ItemType}; // for inventory testing
 
+fn yoink_count(inv: &Inventory, item_type: ItemType) -> usize {
+
+    match inv.get(item_type) {
+        None => panic!("Item in inventory was None during item tests"),
+        Some(item) => item.get_count()
+    }
+
+}
+
 #[test]
 fn test_item_addition() {
     let mut inv = Inventory::new();
 
     inv.add_item(ItemType::Brick, 3);
 
-    assert_eq!(inv.get(ItemType::Brick).get_count(), 3);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 3);
 
     inv.add_item(ItemType::Brick, 2);
 
-    assert_eq!(inv.get(ItemType::Brick).get_count(), 5);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 5);
 
     inv.add_item(ItemType::Brick, usize::MAX);
 
-    assert_eq!(inv.get(ItemType::Brick).get_count(), usize::MAX);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), usize::MAX);
 
 
     // test spikes
     inv.add_item(ItemType::Spike, 3);
 
-    assert_eq!(inv.get(ItemType::Spike).get_count(), 3, "added three spikes and we dont have 3 spikes");
+    assert_eq!(yoink_count(&inv, ItemType::Spike), 3, "added three spikes and we dont have 3 spikes");
 
     inv.add_item(ItemType::Spike, 2);
 
-    assert_eq!(inv.get(ItemType::Spike).get_count(), 5, "added 3 spikes then 2 spikes and we dont have 5 spikes");
+    assert_eq!(yoink_count(&inv, ItemType::Spike), 5, "added 3 spikes then 2 spikes and we dont have 5 spikes");
 
     inv.add_item(ItemType::Spike, usize::MAX);
 
-    assert_eq!(inv.get(ItemType::Spike).get_count(), usize::MAX, "added usize::MAX spikes and we dont have usize::MAX spikes (overflow?)");
+    assert_eq!(yoink_count(&inv, ItemType::Spike), usize::MAX, "added usize::MAX spikes and we dont have usize::MAX spikes (overflow?)");
 
     inv.add_item(ItemType::Sword, 0);
 
-    assert_eq!(inv.get(ItemType::Sword).get_count(), 0, "added 0 swords and have more than 0 swords!")
+    assert_eq!(yoink_count(&inv, ItemType::Sword), 0, "added 0 swords and have more than 0 swords!")
 
     // if werks gud enough
 }
@@ -47,11 +56,11 @@ fn test_item_subtraction() {
     inv.add_item(ItemType::Brick, 72);
     inv.lose_item(ItemType::Brick, 3);
 
-    assert_eq!(inv.get(ItemType::Brick).get_count(), 69);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 69);
 
     inv.lose_item(ItemType::Brick, usize::MAX);
 
-    assert_eq!(inv.get(ItemType::Brick).get_count(), 0);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 0);
 
 }
 
@@ -72,31 +81,10 @@ fn test_merg_inventory(){
 
     inv_main.consume_inv(inv_consumed);
 
-    assert_eq!(inv_main.get(ItemType::Brick).get_count(), 69);
-    assert_eq!(inv_main.get(ItemType::Spike).get_count(), 67);
-    assert_eq!(inv_main.get(ItemType::Sword).get_count(), 3);
-    assert_eq!(inv_main.get(ItemType::Armor).get_count(), 10);
+    assert_eq!(yoink_count(&inv_main, ItemType::Brick), 69);
+    assert_eq!(yoink_count(&inv_main, ItemType::Spike), 67);
+    assert_eq!(yoink_count(&inv_main, ItemType::Sword), 3);
+    assert_eq!(yoink_count(&inv_main, ItemType::Armor), 10);
 
 }
 
-
-// PANIC TESTS
-
-// ensure garbage is not indexed by ITEM_COUNT
-#[test]
-#[should_panic]
-fn test_garbage_item_add() {
-
-    let mut inv = Inventory::new();
-    inv.add_item(ItemType::Garbage, 72);
-
-}
-
-#[test]
-#[should_panic]
-fn test_garbage_item_sub() {
-
-    let mut inv = Inventory::new();
-    inv.lose_item(ItemType::Garbage, 72);
-
-}
