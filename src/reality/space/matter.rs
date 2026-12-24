@@ -25,7 +25,6 @@ pub struct Object {
     team: usize, // cant damage own team
     count: usize, // how many of them are there?
     location: TwoDimensionalCoordinate,
-    pub invulnerable: bool,
     team_skip: bool, // If own team should teleport through this object
     pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
     item_type: ItemType,
@@ -45,11 +44,10 @@ impl Default for Object {
             count: 1,
             facing: Direction::PosX,
             location: TwoDimensionalCoordinate{x:1,y:1}, // set by region or manually
-            invulnerable: false,
             team_skip: true,
             r#type: ObjectType::Spike, 
             item_type: ItemType::Garbage, // has no item
-            whackable: true,
+            whackable: true, // can take damage invulnerable was too lame of a name
 
         }
     }
@@ -72,8 +70,12 @@ impl Object {
             ObjectType::MovingSpike => {
                 panic!("please use Object::new_moving_spike() function instead");
             },
-            ObjectType::Portal(_) => {
-                panic!("please use Object::new_portal() function instead, and make sure it has a valid destination!");
+            ObjectType::Portal(dest) => {
+                return Object {
+                    whackable: false,
+                    r#type: ObjectType::Portal(dest.clone()),
+                    ..Default::default()
+                }
             },
             ObjectType::Brick => {
                 let base_hp = 10;
@@ -131,16 +133,11 @@ impl Object {
 
     }
 
-    pub fn new_portal(dest: Destination) -> Object{
-        todo!("portals not implemented yet!");
-    }
-
     pub fn new_container(inv: Inventory) -> Object {
         return Object {
             skip_tick: false,
             r#type: ObjectType::Container(inv),
-            invulnerable: true, // when you run into it you will combine it into your inventory.
-            whackable: false,
+            whackable: false, // when you run into it you will combine it into your inventory.
             ..Default::default()
         }
     
