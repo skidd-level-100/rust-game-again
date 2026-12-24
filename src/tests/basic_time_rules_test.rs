@@ -20,7 +20,6 @@ use crate::reality::body_mind::Npc;
 use crate::reality::body_mind::Action;
 
 const NPC_LOCATION: TwoDimensionalCoordinate = TwoDimensionalCoordinate { x: 67 , y: 67 };
-const CONTAINER_LOCATION: TwoDimensionalCoordinate = TwoDimensionalCoordinate { x: 420, y: 67 };
 const OOB_LOCATION: TwoDimensionalCoordinate = TwoDimensionalCoordinate { x: MAX_COORDINATE_ALLOWED, y: MAX_COORDINATE_ALLOWED };
 const EMPTY_LOCATION: TwoDimensionalCoordinate = TwoDimensionalCoordinate { x: 0 , y: 0 };
 
@@ -30,77 +29,66 @@ USED TO LOOP THROUGH IN TESTING.
 
 THINGS THAT CANT BE IN THE LOOP:
 
-Object::Container -- Inventory::new() cant be const so this stays out
 Npc -- not an object, technically I could work in NpcOrObject but the amount of code added is meh,
 Nothing -- this is just a failed get on the hashmap lol
+Out Of Bounds(OOB) -- not a NpcOrObject
 
 */
-const TEST_LOCATIONS: [(ObjectType, TwoDimensionalCoordinate); 6] = [
-    (ObjectType::Brick,                        TwoDimensionalCoordinate { x: 69,  y: 420 }),
-    (ObjectType::Gate,                         TwoDimensionalCoordinate { x: 10,  y: 420 }),
-    (ObjectType::Spike,                        TwoDimensionalCoordinate { x: 420, y: 420 }),
-    (ObjectType::Body,                         TwoDimensionalCoordinate { x: 69,  y: 69 }),
-    // the container's inventory is built at runtime (Inventory::new() is not const),
-    (ObjectType::Portal(12),                   TwoDimensionalCoordinate { x: 256, y: 67 }),
-    (ObjectType::MovingSpike,                  TwoDimensionalCoordinate { x: 128, y: 67 }),
-];
+type ObjCoordPairs = [(ObjectType, TwoDimensionalCoordinate); 7];
 
-fn get_test_world() -> World {
+fn get_test_set() -> (World, ObjCoordPairs) {
 
     let mut test_world = World::new();
     let mut selected_area = &mut test_world.areas[0];
 
-    // Inventory::new() isn't const (the [Item; 6] array init blocks it)
-    // so the empty inventory can't go into the const table;
-    // it gets injected at runtime instead
-    let empty_inv = Inventory::new();
 
-    // loop the table: build the node for each entry and set it at its coords
-    for (obj_type, coords) in TEST_LOCATIONS.iter() {
+    let obj_cord_pairs: ObjCoordPairs = [
+        (ObjectType::Brick,                        TwoDimensionalCoordinate { x: 69,  y: 420 }),
+        (ObjectType::Gate,                         TwoDimensionalCoordinate { x: 10,  y: 420 }),
+        (ObjectType::Spike,                        TwoDimensionalCoordinate { x: 420, y: 420 }),
+        (ObjectType::Container(Inventory::new()),  TwoDimensionalCoordinate { x: 420, y: 67 }),
+        (ObjectType::Body,                         TwoDimensionalCoordinate { x: 69,  y: 69 }),
+        (ObjectType::Portal(12),                   TwoDimensionalCoordinate { x: 256, y: 67 }),
+        (ObjectType::MovingSpike,                  TwoDimensionalCoordinate { x: 128, y: 67 }),
+    ];
 
-        let node = match obj_type {
+    for (obj_type, coords) in obj_cord_pairs.iter() {
+
+        let obj = match obj_type {
             ObjectType::Brick | ObjectType::Gate | ObjectType::Spike | ObjectType::Body => {
-                let obj = Object::new_boring(*obj_type);
-                NpcOrObject::Object(obj)
+                Object::new_boring(*obj_type)
             },
             ObjectType::Portal(dest) => {
-                let mut obj = Object::new_boring(ObjectType::Brick);
-                obj.r#type = ObjectType::Portal(*dest);
-                obj.invulnerable = true;
-                NpcOrObject::Object(obj)
+                Object::new_boring(ObjectType::Portal(12))
             },
             ObjectType::MovingSpike => {
-                let obj = Object::new_moving_spike(Direction::PosX);
-                NpcOrObject::Object(obj)
+                Object::new_moving_spike(Direction::PosX)
             },
-            _ => {
-                break
+            ObjectType::Container(inv) => {
+                Object::new_container(*inv)
             },
         };
 
+        let node = NpcOrObject::Object(obj);
         selected_area.set_node(coords, node);
     }
 
     // Goofy things
     let npc_node = NpcOrObject::Npc(Npc::new());
     selected_area.set_node(&NPC_LOCATION, npc_node);
-
-    let blank_inv = Inventory::new();
-    let node = NpcOrObject::Object(Object::new_container(blank_inv));
-    selected_area.set_node(&CONTAINER_LOCATION, node);
-
-    return test_world
+    
+    return (test_world, obj_cord_pairs)
 }
 
 
 #[test]
 fn move_test() {
 
-    let mut test_world = get_test_world();
+    let (mut test_world, obj_cord_pairs) = get_test_set();
     let mut selected_area = &mut test_world.areas[0];
 
     // loop every entry and check the move rule for each object type
-    for (obj_type, coords) in TEST_LOCATIONS.iter() {
+    for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let can_do_it = physically_possible(
             &selected_area,
@@ -116,7 +104,7 @@ fn move_test() {
                 assert!(can_do_it, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
             },
             ObjectType::Container(_) => {
-                break // handled below
+                assert!(can_do_it, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
             },
             ObjectType::Portal(_) => {
                 assert!(can_do_it, "you should be able to move into a portal");
@@ -125,15 +113,6 @@ fn move_test() {
     }
 
     // Goofy things testing
-
-    let can_container = physically_possible(
-        &selected_area,
-        &CONTAINER_LOCATION,
-        Action::Move
-    );
-
-    assert!(can_container, "you should be able to move into a container, to pick it up.");
-
 
     // the npc cell: no object in the table so this one is separate
     let can_move_into_npc = physically_possible(
@@ -165,14 +144,13 @@ fn move_test() {
 #[test]
 fn drop_test() {
 
-    let mut test_world = get_test_world();
+    let (mut test_world, obj_cord_pairs) = get_test_set();
     let mut selected_area = &mut test_world.areas[0];
 
     // loop every entry and check the drop rule for each object type
-    for (obj_type, coords) in TEST_LOCATIONS.iter() {
+    for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let useless_inv = Inventory::new();
-
         let can_do_it = physically_possible(
             &selected_area,
             coords,
@@ -226,11 +204,11 @@ fn drop_test() {
 #[test]
 fn use_sword_test() {
 
-    let mut test_world = get_test_world();
+    let (mut test_world, obj_cord_pairs) = get_test_set();
     let mut selected_area = &mut test_world.areas[0];
 
     // loop every entry: sword on object should be possible for whackable types only
-    for (obj_type, coords) in TEST_LOCATIONS.iter() {
+    for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let can_use_sword = physically_possible(
             &selected_area,
@@ -246,20 +224,12 @@ fn use_sword_test() {
                 assert!(can_use_sword, "you should be able to whack a {obj_type:?} with a sword");
             },
             ObjectType::Container(_) => {
-                break // handled below
+                assert!(!can_use_sword, "you should not be able to whack a {obj_type:?} with a sword");
             }
         }
     }
 
     // Goofy things testing
-    let container_sword = physically_possible(
-        &selected_area,
-        &CONTAINER_LOCATION, 
-        Action::UseItem(ItemType::Sword)
-    );
-
-    assert!(!container_sword, "you should not be able to whack a container.");
-
     // npc whacking
     let can_whack_npc = physically_possible(
         &selected_area,
@@ -292,13 +262,13 @@ fn use_sword_test() {
 #[test]
 fn use_node_test() {
 
-    let mut test_world = get_test_world();
+    let (mut test_world, obj_cord_pairs) = get_test_set();
     let mut selected_area = &mut test_world.areas[0];
 
     let placeable_items = [ItemType::Gate, ItemType::Spike, ItemType::Brick]; // fragile testing but im lazy so like =p
 
     for item_type in placeable_items.iter() {
-        for (obj_type, coords) in TEST_LOCATIONS.iter() {
+        for (obj_type, coords) in obj_cord_pairs.iter() {
 
             let can_place = physically_possible(
                 &selected_area,
@@ -318,14 +288,6 @@ fn use_node_test() {
 
         }
     // Goofy things testing
-    let container_place = physically_possible(
-        &selected_area,
-        &CONTAINER_LOCATION, 
-        Action::UseItem(*item_type)
-    );
-
-    assert!(!container_place, "you should not be able to place {item_type:?} onto container");
-
     // placing on npc
     let can_place_npc = physically_possible(
         &selected_area,
