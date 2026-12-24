@@ -111,61 +111,52 @@ fn basic_rules_move_test() {
 #[test]
 fn basic_rules_drop_test() {
 
-    let mut test_world = World::new();
+    let mut test_world = get_test_world();
     let mut selected_area = &mut test_world.areas[0];
 
+    let useless_inv = Inventory::new();
+    let can_do_it = physically_possible(
+        &selected_area,
+        &TEST_LOCATIONS.brick,
+        Action::Drop(useless_inv)
+    );
+
+    assert!(! can_do_it, "Error you can drop items into a brick.");
+
+    let useless_inv = Inventory::new();
+    let can_do_it = physically_possible(
+        &selected_area,
+        &TEST_LOCATIONS.gate,
+        Action::Drop(useless_inv)
+    );
+
+    assert!(! can_do_it, "Error you can drop items into a gate.");
+
+    let useless_inv = Inventory::new();
+    let can_do_it = physically_possible(
+        &selected_area,
+        &TEST_LOCATIONS.spike,
+        Action::Drop(useless_inv)
+    );
+
+    assert!(! can_do_it, "Error you can drop items into a spike.");
     
-    let node = node_creator(ObjectType::Brick);
-    let location_brick = TwoDimensionalCoordinate {x: 69, y: 420};
-
-    selected_area.set_node(&location_brick, node);
-
-    let node = node_creator(ObjectType::Gate);
-    let location_gate = TwoDimensionalCoordinate {x: 10, y: 420};
-
-    selected_area.set_node(&location_gate, node);
-
-    let node = node_creator(ObjectType::Spike);
-    let location_spike = TwoDimensionalCoordinate {x: 420, y: 420};
-
-    selected_area.set_node(&location_spike, node);
-
-    let node = node_creator(ObjectType::Body);
-    let location_body = TwoDimensionalCoordinate {x: 69, y: 69};
-
-    selected_area.set_node(&location_body, node);
-
- 
+    let useless_inv = Inventory::new();
     let can_do_it = physically_possible(
         &selected_area,
-        &location_brick,
-        Action::Move
+        &TEST_LOCATIONS.body,
+        Action::Drop(useless_inv)
     );
 
-    assert!(! can_do_it, "It is physically possible to move inside a brick.");
-
+    assert!(! can_do_it, "Error you can drop items into a body. kinky!");
+    
+    let useless_inv = Inventory::new();
     let can_do_it = physically_possible(
         &selected_area,
-        &location_gate,
-        Action::Move
+        &TEST_LOCATIONS.container,
+        Action::Drop(useless_inv)
     );
 
-    assert!(can_do_it, "you cant move into a non-blocked Gate.");
-
-        let can_do_it = physically_possible(
-        &selected_area,
-        &location_spike,
-        Action::Move
-    );
-
-    assert!(can_do_it, "while it would be nice for saftey reasons as of now you cant move into a spike.");
-
-        let can_do_it = physically_possible(
-        &selected_area,
-        &location_body,
-        Action::Move
-    );
-
-    assert!(! can_do_it, "It is physically possible to move inside a body, kinky!");
+    assert!(can_do_it, "Error you cannot drop items into a container!");
 
 }

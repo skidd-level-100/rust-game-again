@@ -21,7 +21,7 @@ pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act:
 
         Action::Move => can_move(check_space),
         Action::UseItem(item_type) => can_use_item(check_space, &item_type),
-        Action::Drop(inv) => can_drop(check_space),
+        Action::Drop(_) => can_drop(check_space),
     }
 
 }
