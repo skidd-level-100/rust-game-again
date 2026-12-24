@@ -3,6 +3,7 @@
 use crate::reality::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::space::items::{ItemType, Inventory};
 
+#[derive(Clone, Copy, Debug)]
 pub enum ObjectType {
 
     MovingSpike,
@@ -24,7 +25,7 @@ pub struct Object {
     team: usize, // cant damage own team
     count: usize, // how many of them are there?
     location: TwoDimensionalCoordinate,
-    invulnerable: bool,
+    pub invulnerable: bool,
     team_skip: bool, // If own team should teleport through this object
     pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
 

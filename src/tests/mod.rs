@@ -1,3 +1,3 @@
-mod world_test;
+mod basic_time_rules_test;
 mod npc_tests;
-mod item_test;
+mod inventory_test;

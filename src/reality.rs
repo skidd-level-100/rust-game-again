@@ -44,7 +44,7 @@ impl World {
         for i in 0..REGION_COUNT {
             world_artifact.areas.push(
                 Region::new(
-                    RegionSettings::new(TwoDimensionalCoordinate{x:1000,y:1000})
+                    RegionSettings::new(TwoDimensionalCoordinate{x:MAX_COORDINATE_ALLOWED,y:MAX_COORDINATE_ALLOWED})
                 )
             );
         }

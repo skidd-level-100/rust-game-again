@@ -1,7 +1,7 @@
 // Items are metadata for objects. Solid item objects use matter::ObjectType::Container(Inventory)
 
 #[repr(usize)]
-#[derive(Copy, Clone, PartialEq, Eq, Hash)]
+#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
 pub enum ItemType {
 
     Bow,
@@ -17,7 +17,7 @@ pub enum ItemType {
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
 type Items = [Item; ITEM_COUNT];
 
-#[derive(Copy,Clone)]
+#[derive(Clone, Copy, Debug)]
 pub struct Item {
 
     r#type: ItemType,
@@ -40,6 +40,7 @@ impl Item {
 
 }
 
+#[derive(Clone, Copy, Debug)]
 pub struct Inventory{
     items: Items,
 }
@@ -60,6 +61,7 @@ impl Inventory {
     // adds `amount` of the given item type to the inventory.
     pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
 
+        // 0 means nothing happens
         if (amount < 1 ) {
             return
         }
@@ -77,7 +79,7 @@ impl Inventory {
         if (item.r#type != item_type) {
             item.r#type = item_type;
         }
-        item.count -= amount;
+        item.count = item.count.saturating_sub(amount);
     }
 
     // read-only access to an items data

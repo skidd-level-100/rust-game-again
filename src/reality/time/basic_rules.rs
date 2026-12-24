@@ -58,22 +58,29 @@ fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
         },
         // attempt to use item on Npc
         Some(NpcOrObject::Npc(_)) => {
+            // items that you can directly use on npcs
             match item_type {
                 ItemType::Sword => true, // whack
                 _ => false, 
             }
         },
-        // can attempt to place object? 
+        // can you try to use this on an object?
         Some(NpcOrObject::Object(obj)) => {
-
-            return item_type_match_object_type(item_type, &obj.r#type);
-
+            if (item_type == &ItemType::Sword) {
+                match obj.r#type {
+                    ObjectType::Portal(_) | ObjectType::Container(_) => false,
+                    _ => true,
+                }
+            } else {
+                item_type_match_object_type(item_type, &obj.r#type)
+            }
         }
     }
 }
 
+
 // this kinda sucks but oh well.
-fn item_type_match_object_type(item_type: &ItemType, object_type: &ObjectType) -> bool {
+pub fn item_type_match_object_type(item_type: &ItemType, object_type: &ObjectType) -> bool {
     match (item_type, object_type) {
         (ItemType::Brick, ObjectType::Brick) => true,
         (ItemType::Gate, ObjectType::Gate) => true,
