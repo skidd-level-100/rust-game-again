@@ -1,49 +1,83 @@
 # Rust game again
-*currently* building a 2D sandbox game for NPC AI, the actual learning algorithm is staying on my machine and may never be added but the code surrounding the model will be.
 
-# Mechanics (almost all incomplete)
+A 2D simulation game built in Rust focused on NPC AI. The actual
+learning algorithm lives on my machine and may never be added, but the code
+surrounding the model will be.
 
-## Stacking Mechanic
-All items/objects stack up to usize::MAX. (DONE)
+This project is early-stage. Most mechanics are stubbed with `todo!()` macros,
+but the core systems (stacking, placement rules, and action validation) are
+implemented and covered by unit tests.
 
-all stats are multiplied by count.
+## Mechanics (almost all incomplete)
 
-For example 10 swords will do 10x the damage of one sword.
-10 bricks have 10x the hp as one brick.
+### Stacking (DONE)
+All items/objects stack up to `usize::MAX`.
 
-## Crafting
+All stats are multiplied by count. For example:
+- 10 swords deal 10x the damage of one sword.
+- 10 bricks have 10x the HP of one brick.
 
-putting the correct items in a container will combine into a complex items (ie sword) once per tick and shoot the item one space in Direction 
-    - fallback to near available space if Direction is blocked all else fails just adds it to self.
+### Crafting (unimplemented)
+Putting the correct items in a container combines them into a complex item
+(ie. a sword), once per tick, and shoots the item one space in the containers facing `Direction`.
+- Fallback: to the near available space if `Direction` is blocked.
+- Last resort: add the item to the container itself.
 
-## Cycle
-A set amount of ticks, this is called a cycle.
+### Cycle (unimplemented, need to learn threading)
+A set amount of ticks when all threads execpt the main thread stop to move data around; this is called a cycle.
 
-## Portals
+### Portals (unimplemented)
+Every cycle, all regions are paused and NPCs are moved between threads
+(Regions). NPCs that touch portals are sent to another thread once the game
+completes a cycle. Perhaps N ticks pass between each NPC being added to let
+them space out from each other in the region.
 
-every cycle all regions are paused and NPCs are moved between threads (Regions).
+### Resource acquisition (unimplemented)
+Every region generates resources inside based on trends set either manually or
+randomly. You can craft resource generators for all basic resources; rarer
+resource generators cost more in both crafting complexity and resources.
 
-    - perhaps N ticks pass between each npc being added to let them space out
+### team_skip (unimplemented)
+Currently only applies to the Gate object, but it will allow travel across
+multiple nodes in one move: `Npc -> (five gates in a row) -> 6 moves right using one tick`.
 
-NPCs that touch portals are sent to another thread once the game completes a cycle.
+If a gate exit is blocked by solid, either:
+- add map wrapping/teleportation, or
+- block the move.
 
-## Resource aquisition
+## Project structure
 
-every region generates resources inside based on trends set either manually or randomly.
+- `src/reality.rs` — defines `World` and its `Region`s. Constants:
+  `REGION_COUNT = 32` and `MAX_COORDINATE_ALLOWED = 1024` (power of 2 so the
+  packed coordinate hashing works fast).
+- `src/reality/space.rs` — spatial core: `TwoDimensionalCoordinate`,
+  `Direction`, `Region` (a `FxHashMap` of `NpcOrObject`), and the portal
+  thread system (`NpcPortalWait`).
+- `src/reality/space/matter.rs` — object types: Brick, Gate, Spike,
+  MovingSpike, Portal, Container, and Body.
+- `src/reality/space/items.rs` — item metadata (`ItemType`) and `Inventory`
+  as a fixed `[Item; 6]` array. Stacks saturate at `usize::MAX`.
+- `src/reality/body_mind.rs` — `Npc` (texture, brain, body, inventory) and
+  `Action` enum.
+- `src/reality/mental.rs` — NPC decision making (`Brain`); `think()` is not
+  implemented yet.
+- `src/reality/time.rs` and `time/basic_rules.rs` — per-tick game rules,
+  including `physically_possible()` which validates move, item-use, and drop
+  actions.
+- `src/reality/time/space_mutation.rs` — `apply_placement()` and
+  `put_container()`, the operations that mutate space each tick.
+- `src/tests/` — unit tests for inventory stacking and the time rules. All 8
+  tests currently pass.
 
-you cant craft resource generators for all basic resources, rarer resource generators cost more in both crafting complexity and resources.
+## Current state
 
-## team_skip
+The foundation is solid: inventory management, world creation, placement, and
+move/item/drop validation are implemented and tested. What's missing: the
+game loop (`tick()`), NPC AI (`think()`), portals, crafting output, death, resource generation/generators and unit tests for space mutation.
 
-this only applies to the Gate Object right now but it will allow for travel across multiple nodes in one move
+## AI usage
 
-Npc -> GGGGG -> 6 moves right using one tick
-
-if gate exit is blocked by solid either:
-
-    - add map wrapping/teleportation
-    - block the move
-
-# AI usage
-
-I use local only AI to edit the code, I have read EVERY SINGLE LINE as if I have wrote it myself and in fact most of the code is hand written.
+I use local-only AI to edit the code. I have read every single line as if I
+had written it myself, and in fact most of the code is hand written.
+this readme is mostly AI but ive just ripped through from line 1 to the end making changes and reading it all.
+since the project is so mutable(if you will hehe) I dont want to re-write the readme after every refactor so i have the LLM do it and then read it iver and change it.
