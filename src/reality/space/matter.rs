@@ -27,7 +27,7 @@ pub struct Object {
     location: TwoDimensionalCoordinate,
     team_skip: bool, // If own team should teleport through this object
     pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
-    item_type: ItemType,
+    item_type: Option<ItemType>,
     whackable: bool,
 
 }
@@ -46,7 +46,7 @@ impl Default for Object {
             location: TwoDimensionalCoordinate{x:1,y:1}, // set by region or manually
             team_skip: true,
             r#type: ObjectType::Spike, 
-            item_type: ItemType::Garbage, // has no item
+            item_type: None, // has no item
             whackable: true, // can take damage invulnerable was too lame of a name
 
         }
@@ -63,7 +63,7 @@ impl Object {
             ObjectType::Spike => {
                 // default is spike cuz yes
                 return Object {
-                     item_type: ItemType::Spike,
+                     item_type: Some(ItemType::Spike),
                     ..Default::default()
                 }
             },
@@ -84,7 +84,7 @@ impl Object {
                     health: base_hp,
                     base_health: base_hp,
                     r#type: ObjectType::Brick,
-                    item_type: ItemType::Brick,
+                    item_type: Some(ItemType::Brick),
                     ..Default::default()
                 }
             },
@@ -96,7 +96,7 @@ impl Object {
                     base_health: base_hp,
                     team_skip: false,
                     r#type: ObjectType::Gate,
-                    item_type: ItemType::Gate,
+                    item_type: Some(ItemType::Gate),
                     ..Default::default()
                 }
             },
@@ -149,7 +149,7 @@ impl Object {
     }
 
     //getters
-    pub fn get_object_itemtype(&self) -> &ItemType {
+    pub fn get_object_itemtype(&self) -> &Option<ItemType> {
 
         return &self.item_type;
 

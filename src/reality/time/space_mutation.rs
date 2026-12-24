@@ -13,7 +13,10 @@ pub fn apply_placement(
     location: &TwoDimensionalCoordinate
 ){
 
-    let inv_has = from_inv.get(item_type).get_count();
+    let inv_has = match from_inv.get(item_type) {
+        None => 0,
+        Some(item) => item.get_count()
+    };
 
     if (inv_has < amount) {
         return
