@@ -10,7 +10,7 @@ though its ugly enough that later i might split it into multiple files.
 
 
 use crate::reality::{World, MAX_COORDINATE_ALLOWED};
-use crate::reality::time::basic_rules::{physically_possible, item_type_match_object_type};
+use crate::reality::time::basic_rules::{physically_possible};
 
 use crate::reality::space::matter::{Object, ObjectType};
 use crate::reality::space::items::{ItemType, Inventory};
@@ -306,7 +306,13 @@ fn use_node_test() {
                 Action::UseItem(*item_type)
             );
 
-            let matches = item_type_match_object_type(item_type, obj_type);
+            let matches = match selected_area.get_pos_ro(coords) {
+                None => panic!("during node test there was an unexpected None space"),
+                Some(NpcOrObject::Npc(_)) => panic!("during node test there was an unexpected npc in space"),
+                Some(NpcOrObject::Object(obj)) => {
+                    (item_type == obj.get_object_itemtype())
+                }
+            };
 
             assert_eq!(can_place, matches, "cant place {item_type:?} on own type.");
 

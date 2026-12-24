@@ -28,6 +28,8 @@ pub struct Object {
     pub invulnerable: bool,
     team_skip: bool, // If own team should teleport through this object
     pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
+    item_type: ItemType,
+    whackable: bool,
 
 }
 
@@ -46,12 +48,15 @@ impl Default for Object {
             invulnerable: false,
             team_skip: true,
             r#type: ObjectType::Spike, 
+            item_type: ItemType::Garbage, // has no item
+            whackable: true,
+
         }
     }
 }
 
-impl Object {
 
+impl Object {
 
     // creates objects which don't need specification such as a Brick,Gate,Body or Spike
     pub fn new_boring(object: ObjectType) -> Object{
@@ -60,6 +65,7 @@ impl Object {
             ObjectType::Spike => {
                 // default is spike cuz yes
                 return Object {
+                     item_type: ItemType::Spike,
                     ..Default::default()
                 }
             },
@@ -76,6 +82,7 @@ impl Object {
                     health: base_hp,
                     base_health: base_hp,
                     r#type: ObjectType::Brick,
+                    item_type: ItemType::Brick,
                     ..Default::default()
                 }
             },
@@ -87,6 +94,7 @@ impl Object {
                     base_health: base_hp,
                     team_skip: false,
                     r#type: ObjectType::Gate,
+                    item_type: ItemType::Gate,
                     ..Default::default()
                 }
             },
@@ -110,6 +118,8 @@ impl Object {
 
     }
 
+
+    // these functions crate complex objects (need args)
     pub fn new_moving_spike(dir: Direction) -> Object {
 
         return Object {
@@ -130,14 +140,22 @@ impl Object {
             skip_tick: false,
             r#type: ObjectType::Container(inv),
             invulnerable: true, // when you run into it you will combine it into your inventory.
+            whackable: false,
             ..Default::default()
         }
     
-
     }
 
+    //mutators
     pub fn add_count(&mut self, count: usize){
         self.count = self.count.saturating_add(count);
+    }
+
+    //getters
+    pub fn get_object_itemtype(&self) -> &ItemType {
+
+        return &self.item_type;
+
     }
 
 }

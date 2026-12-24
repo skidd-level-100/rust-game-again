@@ -1,0 +1,50 @@
+use crate::reality::space::items::ItemType;
+use crate::reality::space::matter::{ObjectType, Object};
+
+// function names should be enough dicumentation for this
+
+pub fn can_whack_object_with_sword(obj_type: &ObjectType) -> bool {
+    match obj_type {
+        ObjectType::Portal(_) | ObjectType::Container(_) => false,
+        _ => true,
+    }
+}
+
+pub fn can_use_item_on_npc(item_type: &ItemType) -> bool {
+    // items that you can directly use on npcs
+    match item_type {
+        ItemType::Sword => true, // whack
+        _ => false, 
+    }
+}
+
+pub fn can_use_item_on_object(item_type: &ItemType, obj: &Object) -> bool {
+
+    match item_type {
+
+        ItemType::Sword => can_whack_object_with_sword(&obj.r#type),
+        _ => item_type == obj.get_object_itemtype() // you can place into objects that match the item type.
+
+    }
+
+}
+pub fn can_use_item_on_none(item_type: &ItemType) -> bool {
+    match item_type {
+        ItemType::Sword | ItemType::Armor => false,
+        _ => true,
+    }
+}
+
+pub fn can_drop_on_object(obj_type: &ObjectType) -> bool {
+    match obj_type {
+        ObjectType::Container(_) => true,
+        _ => false,
+    }
+}
+
+pub fn can_move_into_object(obj_type: &ObjectType) -> bool {
+    match obj_type {
+        ObjectType::Brick | ObjectType::Body => false,
+        _ => true, // you can attempt to move into things like spike but you wont move and instead take damage. doors you will skip through. etc
+    }
+}
