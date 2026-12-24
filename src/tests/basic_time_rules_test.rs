@@ -4,8 +4,6 @@ WARNING BIG UGLY TEST CODE AHEAD
 
 I dont pay as much attention to test code beacause its not runtime code so as long as it tests all the things i dont care. 
 
-though its ugly enough that later i might split it into multiple files.
-
 */
 
 
