@@ -133,6 +133,14 @@ impl Region {
         // ensure placement on None otherwise dont place and return false.
         match self.get_pos_ro(location) {
             None => {
+
+                let region_bounds = self.settings.get_bounds();
+
+                // 1. check the destination is within region bounds
+                if (location.x >= region_bounds.x || location.y >= region_bounds.y) {
+                    return false; // out of bounds, move not possible
+                }
+
                 self.all_nodes.insert(location.clone(), node);
                 return true
             },
