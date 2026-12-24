@@ -66,8 +66,6 @@ If a gate exit is blocked by solid, either:
   actions.
 - `src/reality/time/space_mutation.rs` — `apply_placement()` and
   `put_container()`, the operations that mutate space each tick.
-- `src/tests/` — unit tests for inventory stacking and the time rules. All 8
-  tests currently pass.
 
 ## Current state
 
