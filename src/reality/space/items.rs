@@ -37,6 +37,11 @@ impl Item {
         return self.count
     }
 
+    // stupid fix for a stupid problem
+    pub fn get_none() -> Option<Item> {
+        return None
+    }
+
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -49,7 +54,7 @@ impl Inventory {
     // creates an empty inventory
    pub fn new() -> Inventory {
 
-       let mut items = [Some(Item { r#type: ItemType::Brick, count: 0}); ITEM_COUNT]; // requires Copy + Default-like
+      let mut items = std::array::from_fn(|i| Item::get_none()); // requires Copy + Default-like
 
         return Inventory {
             items,
@@ -66,7 +71,14 @@ impl Inventory {
 
         let index = item_type as usize;
         match &mut self.items[index] { // the &mut is BS but works
-            None => {}
+            None => {
+                
+                if (! add_true_sub_false) { return } // cant subtract a nothing
+
+                let insert_item = Item { r#type: item_type, count: amount};
+                self.items[index] = Some(insert_item);
+
+            }
             Some(item) => {
                 item.r#type = item_type;
                 if add_true_sub_false {

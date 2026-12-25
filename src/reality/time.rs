@@ -10,7 +10,7 @@ pub mod basic_rules;
 mod space_mutation;
 
 use basic_rules::{physically_possible};
-use space_mutation::{apply_placement};
+use space_mutation::{apply_placement_from_inv};
 use crate::reality::space::{Region, TwoDimensionalCoordinate, Direction, NpcOrObject};
 use crate::reality::body_mind::Action;
 use crate::reality::space::matter::ObjectType;

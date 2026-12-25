@@ -5,7 +5,7 @@ use crate::reality::space::items::{Item, ItemType, Inventory};
 use crate::reality::space::NpcOrObject;
 use crate::reality::space::matter::{ObjectType, Object};
 
-pub fn apply_placement(
+pub fn apply_placement_from_inv(
     from_inv: &mut Inventory,
     amount: usize,
     item_type: ItemType,
@@ -14,7 +14,7 @@ pub fn apply_placement(
 ){
 
     let inv_has = match from_inv.get(item_type) {
-        None => 0,
+        None => return,
         Some(item) => item.get_count()
     };
 

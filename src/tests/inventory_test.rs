@@ -3,7 +3,7 @@ use crate::reality::space::items::{Inventory, ItemType}; // for inventory testin
 fn yoink_count(inv: &Inventory, item_type: ItemType) -> usize {
 
     match inv.get(item_type) {
-        None => panic!("Item in inventory was None during item tests"),
+        None => 0,
         Some(item) => item.get_count()
     }
 
