@@ -13,11 +13,7 @@ pub fn apply_placement_from_inv(
     location: &TwoDimensionalCoordinate
 ){
 
-    let inv_has = match from_inv.get(item_type) {
-        None => return,
-        Some(item) => item.get_count()
-    };
-
+    let inv_has = Item::get_count_from_option(from_inv.get(item_type));
     if (inv_has < amount) {
         return
     }

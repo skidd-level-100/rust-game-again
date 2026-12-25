@@ -42,7 +42,18 @@ impl Item {
         return None
     }
 
+    //mwahah
+    pub fn get_count_from_option(item: &Option<Item>) -> usize {
+
+        match item {
+            None => 0,
+            Some(item) => item.get_count()
+        }
+
+    }
+
 }
+
 
 #[derive(Clone, Copy, Debug)]
 pub struct Inventory{

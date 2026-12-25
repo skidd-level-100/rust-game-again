@@ -1,6 +1,6 @@
 use crate::reality::space::matter::Object;
 use crate::reality::space::{Direction, Destination};
-use crate::reality::space::items::{ItemType, Inventory};
+use crate::reality::space::items::{ItemType, Inventory, Item};
 use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
@@ -30,10 +30,7 @@ impl Npc {
 
     pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize) -> Option<Inventory> {
         
-        let inv_has = match self.inventory.get(item_type) {
-            None => 0,
-            Some(item) => item.get_count()
-        };
+        let inv_has = Item::get_count_from_option(self.inventory.get(item_type));
 
         if (inv_has < amount) {
             return None
