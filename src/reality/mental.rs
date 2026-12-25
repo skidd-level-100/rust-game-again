@@ -7,6 +7,7 @@ use crate::reality::space::Direction;
 pub struct Brain {
 
     chosen_action: Action,
+    item_use_amount: usize, 
 
 }
 
@@ -16,6 +17,7 @@ impl Brain {
         
         return Brain {
             chosen_action: Action::Move, // default move is to stay Still
+            item_use_amount: 0,
         }
 
     }
