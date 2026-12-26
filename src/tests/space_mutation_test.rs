@@ -315,19 +315,19 @@ fn will_panic_trustmebro(placed_item: ItemType){
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "attempted to place INVALID item")]
 fn apply_placement_from_inv_test_panic_bow() {
     will_panic_trustmebro(ItemType::Bow);
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "attempted to place INVALID item")]
 fn apply_placement_from_inv_test_panic_sword() {
     will_panic_trustmebro(ItemType::Sword);
 }
 
 #[test]
-#[should_panic]
+#[should_panic(expected = "attempted to place INVALID item")]
 fn apply_placement_from_inv_test_panic_armor() {
     will_panic_trustmebro(ItemType::Armor);
 }

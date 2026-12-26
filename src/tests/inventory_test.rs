@@ -56,12 +56,15 @@ fn test_item_subtraction() {
     inv.add_item(ItemType::Brick, 72);
     inv.lose_item(ItemType::Brick, 3);
 
-    assert_eq!(yoink_count(&inv, ItemType::Brick), 69);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 69, "73 - 3 using inv.lose_item() did not work correctly");
 
     inv.lose_item(ItemType::Brick, usize::MAX);
 
-    assert_eq!(yoink_count(&inv, ItemType::Brick), 0);
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 0, "subtracting usize::MAX cooked you");
 
+    inv.lose_item(ItemType::Brick, 0);
+
+    assert_eq!(yoink_count(&inv, ItemType::Brick), 0, "subtracting 0 somehow screwed up, retard.");
 }
 
 // inventory merging

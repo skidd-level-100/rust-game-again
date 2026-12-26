@@ -29,17 +29,9 @@ pub struct TwoDimensionalCoordinate {
 impl TwoDimensionalCoordinate {
     pub fn pretend_shift(&self, dir: Direction) -> TwoDimensionalCoordinate {
 
-        let mut shifted_coord = self.clone();
-
-        match dir {
-            Direction::PosX => shifted_coord.x += 1,
-            Direction::PosY => shifted_coord.y += 1,
-            Direction::NegX => shifted_coord.x = shifted_coord.x.saturating_sub(1),
-            Direction::NegY => shifted_coord.y = shifted_coord.y.saturating_sub(1),
-            Direction::Still => {},
-        }
-
-        return shifted_coord
+        let mut self_clone = self.clone();
+        self_clone.shift(dir);
+        return self_clone;
 
     }
 
