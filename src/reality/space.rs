@@ -68,23 +68,6 @@ pub enum Direction {
 
 }
 
-// used instead of re-implementing the same match everywhere.
-pub enum SpaceKind<'a> {
-
-    Empty,
-    Npc,
-    Object(&'a Object),
-
-}
-
-pub fn classify_space(space: Option<&NpcOrObject>) -> SpaceKind<'_> {
-    match space {
-        None => SpaceKind::Empty,
-        Some(NpcOrObject::Npc(_)) => SpaceKind::Npc,
-        Some(NpcOrObject::Object(obj)) => SpaceKind::Object(obj),
-    }
-}
-
 pub enum NpcOrObject {
 
     Object(Object),
