@@ -1,5 +1,7 @@
 // Items are metadata for objects. Solid item objects use matter::ObjectType::Container(Inventory)
 
+use crate::reality::space::matter::ObjectType;
+
 #[repr(usize)]
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
 pub enum ItemType {
@@ -12,11 +14,12 @@ pub enum ItemType {
     Spike,
 
 }
+
 // dont count Garbage its a placeholder for Inventory::new()
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
 type Items = [Option<Item>; ITEM_COUNT];
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Item {
 
     r#type: ItemType,
@@ -55,7 +58,7 @@ impl Item {
 }
 
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Inventory{
     items: Items,
 }
@@ -127,3 +130,4 @@ impl Inventory {
     }
 
 }
+

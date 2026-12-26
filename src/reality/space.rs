@@ -129,7 +129,7 @@ impl Region {
     //if werks return true
     pub fn set_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject) -> bool {
         
-        // technically yhe code in apply_placement already checks that its in a None but it seemed dumb to leave a pub function that can break stuff.
+        // technically the code in apply_placement already checks that its in a None but it seemed dumb to leave a pub function that can break stuff.
         // ensure placement on None otherwise dont place and return false.
         match self.get_pos_ro(location) {
             None => {

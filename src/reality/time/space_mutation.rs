@@ -5,49 +5,61 @@ use crate::reality::space::items::{Item, ItemType, Inventory};
 use crate::reality::space::NpcOrObject;
 use crate::reality::space::matter::{ObjectType, Object};
 
+// check actions with basic_rules::physically_possible() before executing, like tick()
+
 pub fn apply_placement_from_inv(
     from_inv: &mut Inventory,
     amount: usize,
     item_type: ItemType,
+    location: &TwoDimensionalCoordinate,
     region: &mut Region,
-    location: &TwoDimensionalCoordinate
-){
+) -> bool { // did it apply?
 
     let inv_has = Item::get_count_from_option(from_inv.get(item_type));
     
     if (inv_has < amount) {
-        return
+        return false
     }
 
     let mut space = region.get_pos_rw(location);
+    let place_type = match (item_type) {
+        ItemType::Brick => ObjectType::Brick,
+        ItemType::Gate => ObjectType::Gate,
+        ItemType::Spike => ObjectType::Spike,
+        _ => panic!("attempted to place INVALID item"),
+    };
 
     match space {
         None => {
 
-            let obj_type = match (item_type) {
-                ItemType::Brick => ObjectType::Brick,
-                ItemType::Gate => ObjectType::Gate,
-                ItemType::Spike => ObjectType::Spike,
-                _ => panic!("attempted to place INVALID item"),
-            };
-
-            from_inv.lose_item(item_type, amount);
-            let mut obj = Object::new_boring(obj_type);
-            obj.add_count(amount);
+            let mut obj = Object::new_boring(place_type); // create object with count 1
+            obj.sub_count(1);
+            obj.add_count(amount); // undoes the count of one
 
             let place_this_node = NpcOrObject::Object(obj);
 
-            region.set_node(location, place_this_node);
+            let worked = region.set_node(location, place_this_node);
+
+            // only take from inv when placement actually applied
+            if worked {
+                from_inv.lose_item(item_type, amount);
+                return true
+            } else {
+                return false
+            }
 
         },
         Some(NpcOrObject::Object(obj)) => {
-
-            from_inv.lose_item(item_type, amount);
-            obj.add_count(amount);
-        
+            if (place_type == obj.r#type) {
+                from_inv.lose_item(item_type, amount);
+                obj.add_count(amount);
+                return true
+            } else {
+                return false
+            }
         },
         Some(NpcOrObject::Npc(_)) => {
-            panic!("Attempt to place node onto Npc")
+            return false
         }
     }
 
@@ -59,7 +71,7 @@ pub fn put_container(
     inv: Inventory,
     location: &TwoDimensionalCoordinate,
     region: &mut Region
-) -> bool
+) -> bool // did it apply?
 {
     
     let mut space = region.get_pos_rw(location);

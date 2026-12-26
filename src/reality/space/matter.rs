@@ -3,7 +3,7 @@
 use crate::reality::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::space::items::{ItemType, Inventory};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ObjectType {
 
     MovingSpike,
@@ -148,11 +148,19 @@ impl Object {
         self.count = self.count.saturating_add(count);
     }
 
+    pub fn sub_count(&mut self, count: usize){
+        self.count = self.count.saturating_sub(count);
+    }
+
     //getters
     pub fn get_object_itemtype(&self) -> &Option<ItemType> {
 
         return &self.item_type;
 
+    }
+
+    pub fn get_count(&self) -> usize {
+        return self.count;
     }
 
 }

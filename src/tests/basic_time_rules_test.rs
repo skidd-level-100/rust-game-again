@@ -7,29 +7,30 @@ I dont pay as much attention to test code beacause its not runtime code so as lo
 */
 
 
-use crate::reality::{World, MAX_COORDINATE_ALLOWED};
+use crate::reality::{MAX_COORDINATE_ALLOWED};
 use crate::reality::time::basic_rules::{physically_possible};
 
 use crate::reality::space::matter::{Object, ObjectType};
 use crate::reality::space::items::{ItemType, Inventory};
-use crate::reality::space::{TwoDimensionalCoordinate, NpcOrObject, Direction};
-
-use crate::tests::constructors_for_tests::{get_test_set, GOOFY_LOCATIONS, GoofyThings};
+use crate::reality::space::{NpcOrObject};
 
 use crate::reality::body_mind::Npc;
 use crate::reality::body_mind::Action;
+
+use crate::tests::constructors_for_tests::{get_test_set, GOOFY_LOCATIONS, GoofyThings};
+
 
 #[test]
 fn move_test() {
 
     let (mut test_world, obj_cord_pairs) = get_test_set();
-    let mut selected_area = &mut test_world.areas[0];
+    let selected_region = &mut test_world.areas[0];
 
     // loop every entry and check the move rule for each object type
     for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let can_move = physically_possible(
-            &selected_area,
+            &selected_region,
             coords,
             Action::Move
         );
@@ -53,7 +54,7 @@ fn move_test() {
     // Goofy things testing
     for (goofy_thing, coords) in GOOFY_LOCATIONS.iter() {
         let can_move = physically_possible(
-            &selected_area,
+            &selected_region,
             coords,
             Action::Move
         );
@@ -75,14 +76,14 @@ fn move_test() {
 fn drop_test() {
 
     let (mut test_world, obj_cord_pairs) = get_test_set();
-    let mut selected_area = &mut test_world.areas[0];
+    let selected_region = &mut test_world.areas[0];
 
     // loop every entry and check the drop rule for each object type
     for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let useless_inv = Inventory::new();
         let can_drop = physically_possible(
-            &selected_area,
+            &selected_region,
             coords,
             Action::Drop(useless_inv)
         );
@@ -102,7 +103,7 @@ fn drop_test() {
     for (goofy_thing, goofy_coords) in GOOFY_LOCATIONS.iter() {
         let empty_inv = Inventory::new();
         let can_drop = physically_possible(
-            &selected_area,
+            &selected_region,
             goofy_coords,
             Action::Drop(empty_inv)
         );
@@ -125,13 +126,13 @@ fn drop_test() {
 fn use_sword_test() {
 
     let (mut test_world, obj_cord_pairs) = get_test_set();
-    let mut selected_area = &mut test_world.areas[0];
+    let selected_region = &mut test_world.areas[0];
 
     // loop every entry: sword on object should be possible for whackable types only
     for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let can_whack = physically_possible(
-            &selected_area,
+            &selected_region,
             coords,
             Action::UseItem(ItemType::Sword)
         );
@@ -153,7 +154,7 @@ fn use_sword_test() {
     // Goofy things testing
     for (goofy_thing, coords) in GOOFY_LOCATIONS.iter() {
         let can_whack = physically_possible(
-            &selected_area,
+            &selected_region,
             coords,
             Action::UseItem(ItemType::Sword)
         );
@@ -175,7 +176,7 @@ fn use_sword_test() {
 fn use_node_test() {
 
     let (mut test_world, obj_cord_pairs) = get_test_set();
-    let mut selected_area = &mut test_world.areas[0];
+    let mut selected_region = &mut test_world.areas[0];
 
     let placeable_items = [ItemType::Gate, ItemType::Spike, ItemType::Brick]; // fragile testing but im lazy so like =p
 
@@ -183,12 +184,12 @@ fn use_node_test() {
         for (obj_type, coords) in obj_cord_pairs.iter() {
 
             let can_place = physically_possible(
-                &selected_area,
+                &selected_region,
                 coords,
                 Action::UseItem(*item_type)
             );
 
-            let matches = match selected_area.get_pos_ro(coords) {
+            let matches = match selected_region.get_pos_ro(coords) {
                 None => panic!("during node test there was an unexpected None space"),
                 Some(NpcOrObject::Npc(_)) => panic!("during node test there was an unexpected npc in space"),
                 Some(NpcOrObject::Object(obj)) => {
@@ -206,7 +207,7 @@ fn use_node_test() {
         // Goofy things testing
         for (goofy_thing, coords) in GOOFY_LOCATIONS.iter() {
             let can_place = physically_possible(
-                &selected_area,
+                &selected_region,
                 coords,
                 Action::UseItem(*item_type)
             );

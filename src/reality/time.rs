@@ -7,7 +7,7 @@ TODO:
 
 */
 pub mod basic_rules;
-mod space_mutation;
+pub mod space_mutation;
 
 use basic_rules::{physically_possible};
 use space_mutation::{apply_placement_from_inv};
