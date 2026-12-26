@@ -74,8 +74,9 @@ fn put_container_test (){
         ) -> bool // did it apply?
 
     */
+    // test world, the object loop borrows areas[0] of same world.
     let (mut test_world, obj_cord_pairs) = get_test_set();
-    let mut selected_region = &mut test_world.areas[1];
+    let mut container_region = &mut test_world.areas[1];
 
     let brick_loc = TwoDimensionalCoordinate {x:69, y:69};
 
@@ -84,7 +85,7 @@ fn put_container_test (){
         item_type: ItemType::Brick,
         place_at: brick_loc.clone(),
         ..PutContainerHelperArgs::default()
-    }, selected_region);
+    }, container_region);
 
 
     put_container_helper(PutContainerHelperArgs {
@@ -93,15 +94,14 @@ fn put_container_test (){
         should_work: true,
         count_check: 138, // added 69 to 69
         ..PutContainerHelperArgs::default()
-    }, selected_region);
+    }, container_region);
 
 
 // loop over nodes that are not empty
 
-    let (mut test_world, obj_cord_pairs) = get_test_set();
-    let selected_region = &mut test_world.areas[0];
+    let object_region = &mut test_world.areas[0];
 
-    // loop every entry and check the move rule for each object type
+    // loop every entry and check the put rule for each object type
     for (obj_type, coords) in obj_cord_pairs.iter() {
 
         match obj_type {
@@ -112,7 +112,7 @@ fn put_container_test (){
                     item_type: ItemType::Brick,
                     place_at: coords.clone(),
                     ..PutContainerHelperArgs::default()
-                }, selected_region);
+                }, object_region);
 
             }
             _ => { // should only be able to place container onto container
@@ -122,7 +122,7 @@ fn put_container_test (){
                     place_at: coords.clone(),
                     should_work: false,
                     ..PutContainerHelperArgs::default()
-                }, selected_region);
+                }, object_region);
 
             }
 
@@ -131,12 +131,6 @@ fn put_container_test (){
 
     // Goofy things testing
     for (goofy_thing, coords) in GOOFY_LOCATIONS.iter() {
-        /*
-
-        I would use "_ =>" but if I add another goofy thing I would silently not check the new goofy thing.
-
-        */
-
         match goofy_thing {
             GoofyThings::Npc | GoofyThings::OutOfBounds => {
                 put_container_helper(PutContainerHelperArgs {
@@ -144,7 +138,7 @@ fn put_container_test (){
                     place_at: coords.clone(),
                     should_work: false,
                     ..PutContainerHelperArgs::default()
-                }, selected_region);
+                }, object_region);
             }, 
             GoofyThings::EmptySpace => { // sould pnly be able to place onto None
                 put_container_helper(PutContainerHelperArgs {
@@ -152,7 +146,7 @@ fn put_container_test (){
                     place_at: coords.clone(),
                     should_work: true,
                     ..PutContainerHelperArgs::default()
-                }, selected_region);
+                }, object_region);
             }
         }
     }
@@ -161,16 +155,6 @@ fn put_container_test (){
 
 #[test]
 fn apply_goofy_placement_from_inv_test() {
-    /*
-        pub fn apply_placement_from_inv(
-            from_inv: &mut Inventory,
-            amount: usize,
-            item_type: ItemType,
-            location: &TwoDimensionalCoordinate,
-            region: &mut Region,
-        ) -> bool { // did it apply?
-    */
-
     // get_test_set() stuffs the GOOFY_LOCATIONS into areas[0]
     let (mut test_world, _) = get_test_set();
     let mut selected_region = &mut test_world.areas[0];
@@ -315,19 +299,19 @@ fn will_panic_trustmebro(placed_item: ItemType){
 }
 
 #[test]
-#[should_panic(expected = "attempted to place INVALID item")]
+#[should_panic(expected = "item object mis-match")]
 fn apply_placement_from_inv_test_panic_bow() {
     will_panic_trustmebro(ItemType::Bow);
 }
 
 #[test]
-#[should_panic(expected = "attempted to place INVALID item")]
+#[should_panic(expected = "item object mis-match")]
 fn apply_placement_from_inv_test_panic_sword() {
     will_panic_trustmebro(ItemType::Sword);
 }
 
 #[test]
-#[should_panic(expected = "attempted to place INVALID item")]
+#[should_panic(expected = "item object mis-match")]
 fn apply_placement_from_inv_test_panic_armor() {
     will_panic_trustmebro(ItemType::Armor);
 }

@@ -195,7 +195,7 @@ fn use_node_test() {
                 Some(NpcOrObject::Object(obj)) => {
                     match obj.get_object_itemtype() {
                         None => false,
-                        Some(obj_type) => (item_type == obj_type)
+                        Some(obj_type) => (item_type == obj_type) //
                     }
                 }
             };

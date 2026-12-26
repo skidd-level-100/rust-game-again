@@ -1,8 +1,7 @@
 // space change operations: Do this action at this space.
 
-use crate::reality::space::{Region, TwoDimensionalCoordinate}; 
+use crate::reality::space::{Region, NpcOrObject, TwoDimensionalCoordinate}; 
 use crate::reality::space::items::{Item, ItemType, Inventory};
-use crate::reality::space::NpcOrObject;
 use crate::reality::space::matter::{ObjectType, Object};
 
 // check actions with basic_rules::physically_possible() before executing, like tick()
@@ -15,20 +14,15 @@ pub fn apply_placement_from_inv(
     region: &mut Region,
 ) -> bool { // did it apply?
 
-    let inv_has = Item::get_count_from_option(from_inv.get(item_type));
-    
-    if (inv_has < amount) {
+    // does have this many of item?
+    if (! from_inv.has_enough(item_type, amount)) {
         return false
     }
+    
+    // maps vailid item types to object types, panics if invalid
+    let place_type = item_type.to_object_type();
 
     let mut space = region.get_pos_rw(location);
-    let place_type = match (item_type) {
-        ItemType::Brick => ObjectType::Brick,
-        ItemType::Gate => ObjectType::Gate,
-        ItemType::Spike => ObjectType::Spike,
-        _ => panic!("attempted to place INVALID item"),
-    };
-
     match space {
         None => {
 

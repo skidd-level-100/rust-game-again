@@ -1,6 +1,6 @@
 use crate::reality::space::matter::Object;
 use crate::reality::space::{Direction, Destination};
-use crate::reality::space::items::{ItemType, Inventory, Item};
+use crate::reality::space::items::{ItemType, Inventory};
 use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
@@ -28,11 +28,10 @@ impl Npc {
         }
     }
 
+    // now uses Inventory::has_enough() instead of repeating the count-compare match itself.
     pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize) -> Option<Inventory> {
         
-        let inv_has = Item::get_count_from_option(self.inventory.get(item_type));
-
-        if (inv_has < amount) {
+        if (! self.inventory.has_enough(item_type, amount)) {
             return None
         }
 

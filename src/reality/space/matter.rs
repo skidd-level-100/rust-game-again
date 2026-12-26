@@ -32,8 +32,7 @@ pub struct Object {
 
 }
 
-// the "default object" - this is how we avoid duplication.
-// every constructor below now only overrides what is special about it.
+// avoid duplication.
 impl Default for Object {
     fn default() -> Object {
         Object {
@@ -47,7 +46,7 @@ impl Default for Object {
             team_skip: true,
             r#type: ObjectType::Spike, 
             item_type: None, // has no item
-            whackable: true, // can take damage invulnerable was too lame of a name
+            whackable: true, // can take damage, invulnerable was too lame of a name
 
         }
     }
@@ -113,7 +112,7 @@ impl Object {
                 }
             },
             ObjectType::Container(_) => {
-                panic!("please use Object::new_container function instead");
+                panic!("please use Object::new_container function instead")
             }
 
         }
