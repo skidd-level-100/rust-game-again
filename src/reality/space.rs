@@ -27,6 +27,8 @@ pub struct TwoDimensionalCoordinate {
 }
 
 impl TwoDimensionalCoordinate {
+
+    //coord bumpers
     pub fn pretend_shift(&self, dir: Direction) -> TwoDimensionalCoordinate {
 
         let mut self_clone = self.clone();
@@ -45,6 +47,11 @@ impl TwoDimensionalCoordinate {
             Direction::Still => {},
         }
 
+    }
+
+    // OOB check
+    pub fn in_bounds(&self, bounds: &TwoDimensionalCoordinate) -> bool {
+        return self.x < bounds.x && self.y < bounds.y
     }
 
 }
@@ -127,7 +134,7 @@ impl Region {
 
                 // 1. check the destination is within region bounds
                 // this uses the ONE shared in_bounds() helper instead of its own duplicate copy
-                if (! self.settings.in_bounds(location)) {
+                if (! location.in_bounds(self.settings.get_bounds())) {
                     return false; // out of bounds, move not possible
                 }
 
@@ -173,11 +180,6 @@ impl RegionSettings {
             npc_count: 0,
             object_count: 0,
         }
-    }
-
-    // OOB check
-    pub fn in_bounds(&self, coord: &TwoDimensionalCoordinate) -> bool {
-        return coord.x < self.bounds.x && coord.y < self.bounds.y
     }
 
     pub fn get_bounds(&self) -> &TwoDimensionalCoordinate {

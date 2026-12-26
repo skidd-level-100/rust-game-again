@@ -15,7 +15,7 @@ use large_questions::{
 pub fn physically_possible (region: &Region, to: &TwoDimensionalCoordinate, act: Action ) -> bool {
     
     // check the destination is within region bounds.
-    if (! region.settings.in_bounds(to)) {
+    if (! to.in_bounds(region.settings.get_bounds())) {
         return false; // out of bounds, move not possible
     }
 
