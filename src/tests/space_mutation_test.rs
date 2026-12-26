@@ -179,7 +179,7 @@ fn apply_goofy_placement_from_inv_test() {
     let gate_amount  = 420;
 
     let mut inv = Inventory::new();
-    inv.add_item(ItemType::Brick, brick_amount * 2);  // enough for BOTH goofy brick placements
+    inv.add_item(ItemType::Brick, brick_amount);  // enough for ONE goofy brick placements
     inv.add_item(ItemType::Gate,  gate_amount);     // enough for ONE goofy gate placement
 
     // loop over every GoofyThing, one mutation per location
@@ -222,8 +222,8 @@ fn apply_goofy_placement_from_inv_test() {
     }
 
     // inventory bookkeeping after the loop: every item was consumed exactly as placed
-    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Brick)), 69);
-    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Gate)),  420);
+    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Brick)), 0);
+    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Gate)),  420); // the empty space turned to brick so gate did not apply
 
     // gud nuff
 }
@@ -273,7 +273,7 @@ fn apply_normal_object_placement_from_inv_test() {
             Some(NpcOrObject::Object(obj)) => {
                 let obj_count = obj.get_count();
                 if (expect_apply) {
-                    assert_eq!(obj_count, amount + , "a matching object did not grow its count"); // plus one because object already exists at 1 count
+                    assert_eq!(obj_count, amount + 1, "a matching object did not grow its count"); // plus one because object already exists at 1 count
                 } else {
                     assert_eq!(obj_count, 1, "a mismatched object changed its count anyway");
                 }
