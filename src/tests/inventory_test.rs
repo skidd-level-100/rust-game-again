@@ -44,6 +44,10 @@ fn test_item_subtraction() {
     
     let mut inv = Inventory::new();
 
+    inv.lose_item(ItemType::Brick, 69);
+
+    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Brick)), 0, "subtracting a nothing broke a something, retard.");
+
     inv.add_item(ItemType::Brick, 72);
     inv.lose_item(ItemType::Brick, 3);
 

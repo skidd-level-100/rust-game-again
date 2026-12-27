@@ -74,7 +74,7 @@ pub fn put_container(
 
         None => {
 
-            let container = Object::new_container(inv);
+            let container = Object::new_boring(ObjectType::Container(inv));
             
             let place_this_node = NpcOrObject::Object(container);
 

@@ -111,8 +111,13 @@ impl Object {
                     ..Default::default()
                 }
             },
-            ObjectType::Container(_) => {
-                panic!("please use Object::new_container function instead")
+            ObjectType::Container(inv) => {
+                return Object {
+                skip_tick: false,
+                r#type: ObjectType::Container(inv),
+                whackable: false, // when you run into it you will combine it into your inventory.
+                ..Default::default()
+                }
             }
 
         }
@@ -130,16 +135,6 @@ impl Object {
             ..Default::default()
         }
 
-    }
-
-    pub fn new_container(inv: Inventory) -> Object {
-        return Object {
-            skip_tick: false,
-            r#type: ObjectType::Container(inv),
-            whackable: false, // when you run into it you will combine it into your inventory.
-            ..Default::default()
-        }
-    
     }
 
     //mutators

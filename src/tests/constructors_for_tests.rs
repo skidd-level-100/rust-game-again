@@ -50,7 +50,7 @@ pub fn get_test_set() -> (World, ObjCoordPairs) {
                 Object::new_moving_spike(Direction::PosX)
             },
             ObjectType::Container(inv) => {
-                Object::new_container(*inv)
+                Object::new_boring(ObjectType::Container(*inv))
             },
         };
 

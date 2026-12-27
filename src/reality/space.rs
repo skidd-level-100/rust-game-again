@@ -172,7 +172,7 @@ impl RegionSettings {
     pub fn new(bounds: TwoDimensionalCoordinate) -> RegionSettings {
 
         if ( bounds.x > MAX_COORDINATE_ALLOWED || bounds.y > MAX_COORDINATE_ALLOWED){
-            panic!("Region is WAY to big in order for hashing to work fast max area is {}, but you may increase this.", MAX_COORDINATE_ALLOWED);
+            panic!("Region is to big in order for hashing to work fast.");
         }
 
         return RegionSettings {

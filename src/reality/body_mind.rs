@@ -28,22 +28,6 @@ impl Npc {
         }
     }
 
-    // now uses Inventory::has_enough() instead of repeating the count-compare match itself.
-    pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize) -> Option<Inventory> {
-        
-        if (! self.inventory.has_enough(item_type, amount)) {
-            return None
-        }
-
-        self.inventory.lose_item(item_type, amount);
-
-        let mut new_inv = Inventory::new();
-        new_inv.add_item(item_type, amount);
-
-        return Some(new_inv)
-        
-    }
-
     fn face(&mut self, dir: Direction) {
 
         self.body.facing = dir;

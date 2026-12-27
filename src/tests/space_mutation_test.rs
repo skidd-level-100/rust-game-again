@@ -5,7 +5,7 @@ use crate::reality::time::space_mutation::{apply_placement_from_inv, put_contain
 
 use crate::reality::space::matter::{Object, ObjectType};
 use crate::reality::space::items::{ItemType, Inventory, Item};
-use crate::reality::space::{NpcOrObject, TwoDimensionalCoordinate, Region};
+use crate::reality::space::{NpcOrObject, TwoDimensionalCoordinate, Region, RegionSettings};
 
 use crate::reality::body_mind::Npc;
 use crate::reality::body_mind::Action;
