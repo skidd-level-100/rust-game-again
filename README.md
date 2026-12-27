@@ -1,129 +1,129 @@
-# Rust game again
+# Basic Game Rust 2
 
-A 2D simulation game built in Rust focused on NPC AI. The actual
-learning algorithm lives on my machine and may never be added, but the code
-surrounding the model will be.
+A 2D simulation game project written in Rust, focused on NPC AI. The actual
+learning algorithm may live on the author's own machine and never be added,
+but the surrounding game code is.
 
-This project is early-stage. `main()` is a `todo!()` macro, and most of the
-game loop mechanics (NPC AI, the game tick, portals) are stubbed. But the core
-systems (stacking/inventory management, placement rules, world creation, and
-action validation) are implemented and covered by unit tests.
+The project is early-stage. `main()` is a `todo!()`, and the game loop, NPC
+AI, portals, crafting, death, and resource generation are stubbed. The core
+systems (inventory management, placement rules, world creation, action
+validation) are implemented and covered by unit tests.
 
-## Mechanics (almost all incomplete)
+## What's done vs. what's stubbed
 
-### Stacking / Inventory (DONE)
-Inventory items and object counts stack using saturating_sub() and add up to
-`usize::MAX`. `Inventory::add_item()`, `lose_item()`, `has_enough()`, and
-`consume_inv()` all handle overflows/underflows correctly, and `Npc::make_inv_from_self()` <- (needs unit test)
-uses `has_enough()` to split items out of an NPC's inventory.
+Implemented and unit-tested:
+- Inventory: adding/removing items with saturating counts, item lookup,
+  checking whether an inventory has enough of an item, merging inventories.
+- Object creation: constructors for every object type, including dedicated
+  constructors for the ones the generic constructor can't handle.
+- Placement: placing items from an inventory into a region, and dropping
+  an inventory into a container.
+- Action validation: checking whether Move / UseItem / Drop actions are
+  physically possible at a given space.
+- Region creation and world creation, coordinate shifting, bounds checking.
 
-All stats are multiplied by count. For example:
-- 10 swords deal 10x the damage of one sword.
-- 10 bricks have 10x the HP of one brick (each brick's `base_health` is 10).
+Stubbed (`todo!()`):
+- The game tick (`tick()`).
+- NPC decision making (`think()`).
+- Portal input/output (`check_portal_input()`, `check_portal_output()`).
+- Death cleanup (`delete_dead()`).
+- Crafting, cycles (threading), resource acquisition/generators, and
+  `team_skip` behavior.
 
-Inventory is a fixed `[Option<Item>; 6]` array indexed by `ItemType as usize`
-for the 6 item types: `Bow`, `Sword`, `Armor`, `Brick`, `Gate`, `Spike`.
-(`ITEM_COUNT = 6` is hardcoded because `mem::variant_count()` isn't stable for
-consts yet.) Note: only `Brick`, `Gate`, and `Spike` have object mappings via
-`ItemType::to_object_type()`; trying to place `Bow`, `Sword`, or `Armor` panics
-with "item object mis-match".
+## Mechanics summary
 
-### Objects (DONE)
-`Object` carries `facing`, `skip_tick`, `health`/`base_health`, `team`,
-`count`, `location`, `team_skip`, `r#type` (public on purpose because of the
-borrowing hack in `space_mutation.rs`), `item_type`, and `whackable`.
-Constructor stats: Brick (10 HP), Gate (5 HP, `team_skip: false`), Body
-(20 HP, team 1, `facing: Still`, not whackable-in-sense), Spike (5 HP,
-whackable). `new_moving_spike()` and `new_container()` panic-free dedicated
-constructors for the variants that `new_boring()` panics on.
-
-### Placement (DONE)
-`apply_placement_from_inv()` places items from an inventory into a region:
-empty space gets a new object with `count = amount`, a matching existing
-object grows its count, then consumes the items.
-`put_container()` drops an inventory into empty space or merges it into an
-existing container via `consume_inv()`. Both are unit-tested
-(`src/tests/space_mutation_test.rs`).
-
-### Action validation (DONE)
-`physically_possible()` validates Move / UseItem / Drop actions per space:
-- Move: blocked only by `Brick` and `Body`; you can "move into" spikes,
-  gates, moving spikes, containers, and portals but will end up interacting with
-  them (damage, teleport, pickup) instead of moving.
-- UseItem: `Sword` whacks everything except portals and containers;
-- Drop: containers only.
-All of this is covered by `src/tests/basic_time_rules_test.rs`.
-
-### Crafting (unimplemented)
-Putting the correct items in a container combines them into a complex item
-(ie. a sword), once per tick, and shoots the item one space in the containers
-facing `Direction`.
-- Fallback: to the near available space if `Direction` is blocked.
-- Last resort: add the item to the container itself.
-
-### Cycle (unimplemented, need to learn threading)
-A set amount of ticks when all threads except the main thread stop to move
-data around; this is called a cycle.
-
-### Portals (unimplemented)
-The scaffolding exists (`NpcInPortal`, `NpcPortalWait`, `World::check_portal_output()`,
-`Region::check_portal_input()` — all `todo!()`), but every cycle, all regions
-are paused and NPCs are moved between threads (Regions). NPCs that touch
-portals are sent to another thread once the game completes a cycle. Perhaps
-N ticks pass between each NPC being added to let them space out from each
-other in the region.
-
-### Resource acquisition (unimplemented)
-Every region generates resources inside based on trends set either manually
-or randomly. You can craft resource generators for all basic resources; rarer
-resource generators cost more in both crafting complexity and resources.
-
-### team_skip (unimplemented)
-`Object.team` and `Object.team_skip` exist ("can't damage own team", own
-team can teleport through the object), but currently only applies to the Gate
-object conceptually. It will allow travel across multiple nodes in one move:
-`Npc -> (five gates in a row) -> 6 moves using one tick`.
-
-If a gate exit is blocked by solid, either:
-- add map wrapping/teleportation, or
-- block the move.
-
-### Death (unimplemented)
-`Region::delete_dead()` scans for dead objects/entities but is `todo!()`;
-"nothing can die yet!".
+- **Inventory**: a fixed-size array of optional items indexed by item type,
+  with saturating arithmetic so counts never overflow or underflow. Stats are
+  scaled by count (e.g. a stack of bricks has proportionally more health).
+  Only Brick, Gate, and Spike map to object types; other items panic when
+  used for placement.
+- **Objects**: bricks, gates, spikes, moving spikes, portals (which carry a
+  destination region), containers (which carry an inventory), and bodies.
+  Each has properties like facing, health, team, count, and whether it's
+  whackable.
+- **Placement rules**: Move is blocked only by solid objects; UseItem with a
+  sword whacks everything except portals and containers; Drop works only on
+  containers. All covered by tests.
 
 ## Project structure
 
-- `Cargo.toml` — current build: only depends on `rustc-hash`.
-- `CargoFuture.toml` — the planned future build: would add `rand` and `termion`.
-- `llm_read_proj.sh` — script that dumps the whole project (including this README) so an LLM can read it in one pass.
-- `src/main.rs` — entry point; currently a `todo!()`. Declares `mod tests` (cfg(test)) and `mod reality`.
-- `src/reality.rs` — defines `World` (`areas: Vec<Region>`) and `World::new()`. Constants: `REGION_COUNT = 32` (max valid `Destination`) and `MAX_COORDINATE_ALLOWED = 1024` (power of 2 so the packed coordinate hashing works fast and stays under 65535); `MAX_AREA_IN_REGION = 1024 * 1024`.
-- `src/reality/space.rs` — spatial core: `TwoDimensionalCoordinate` (packed `(x << 16) | y` hashing), `Direction`, `NpcOrObject`, `Region` (an `FxHashMap` `AllNodes` plus `RegionSettings` and the portal thread buffers `NpcPortalWait` / `MultipleNpcs`), and `RegionSettings::in_bounds()` OOB check which panics if bounds exceed `MAX_COORDINATE_ALLOWED`.
-- `src/reality/space/matter.rs` — object types: Brick, Gate, Spike, MovingSpike, Portal(Destination), Container(Inventory), and Body; plus `Object` and its constructors/mutators.
-- `src/reality/space/items.rs` — item types (`ItemType`), `Item` metadata, `Inventory` as a fixed `[Option<Item>; ITEM_COUNT]` array. Counts saturate at `usize::MAX`.
-- `src/reality/body_mind.rs` — `Npc` (texture char, `Brain`, `body`, `Inventory`; `Npc::new()` spawns with a sword) and the `Action` enum (`Move`, `UseItem(ItemType)` — also used for interaction, `Drop(Inventory)`).
-- `src/reality/mental.rs` — NPC decision making (`Brain`); `get_choice()` works, but `think()` is `todo!()` ("NPCs can't choose actions yet"). Default choice is `Action::Move`.
-- `src/reality/time.rs` — game-loop module declaration; `tick()` is `todo!()`. Plan: action priority sorted by coordinates, closer to (0,0) means sooner execution.
-- `src/reality/time/basic_rules/` — per-tick game rules: `mod.rs` with `physically_possible()`, `large_questions.rs` (`can_move`, `can_use_item`, `can_container`) and `small_questions.rs` (`can_whack_object_with_sword`, `can_use_item_on_npc`, `can_use_item_on_object`, `can_use_item_on_none`, `can_drop_on_object`, `can_move_into_object`).
-- `src/reality/time/space_mutation.rs` — `apply_placement_from_inv()` and `put_container()`, the operations that mutate space.
-- `src/tests/` — unit tests: `mod.rs`, `constructors_for_tests.rs` (the shared test world builder with `get_test_set()` and `GOOFY_LOCATIONS`), `basic_time_rules_test.rs`, `inventory_test.rs`, `space_mutation_test.rs`, and `npc_tests.rs` (empty — "NPCs don't do much right now").
+- `Cargo.toml` — the current build file (depends only on `rustc-hash`).
+- `CargoFuture.toml` — a planned future build file that would add `rand` and
+  `termion`.
+- `llm_read_proj.sh` — a script that dumps the entire project (including
+  this README) so an LLM can read it in one pass.
+
+- `src/main.rs` — the entry point; currently a `todo!()`. Declares the test
+  module and the `reality` module.
+
+- `src/reality.rs` — the world module. Defines the `World` struct (a vector
+  of regions), the world constructor that builds all regions, the constants
+  governing region count and coordinate limits, and a stubbed portal output
+  function.
+
+- `src/reality/space.rs` — the spatial core module. Defines coordinates,
+  directions, the enum for whether a space holds an object or an NPC, the
+  `Region` struct (a hash map of all nodes plus settings and portal buffers),
+  region settings with bounds/count getters, and stubbed portal input and
+  death-cleanup functions. Coordinate functions exist for shifting, cloning
+  a shifted coordinate, bounds checking, and hashing.
+
+- `src/reality/space/matter.rs` — object types and the `Object` struct with
+  its properties. Includes constructors for simple objects, a dedicated
+  moving-spike constructor, count mutators, and getters.
+
+- `src/reality/space/items.rs` — item types, item metadata, and the
+  `Inventory` struct. Includes the item-to-object type mapping function,
+  item constructors and count getters, and inventory functions for adding,
+  removing, looking up, checking sufficiency, and merging items.
+
+- `src/reality/body_mind.rs` — the NPC module. Defines the `Npc` struct (with
+  a texture, brain, body, and inventory), the NPC constructor that spawns it
+  with a sword, a facing mutator, and the `Action` enum (Move, UseItem, Drop).
+
+- `src/reality/mental.rs` — NPC decision making. Defines the `Brain` struct,
+  the brain constructor, a getter that reads the currently chosen action, and
+  a stubbed `think()` that will set the choice.
+
+- `src/reality/time.rs` — the game-loop module declaration. Contains a
+  stubbed `tick()` function; the planned rule is that actions execute in
+  coordinate order, closer to (0,0) means sooner.
+
+- `src/reality/time/basic_rules/` — per-tick game rules. `mod.rs` exposes the
+  `physically_possible()` function that validates an action at a location.
+  `large_questions.rs` contains the broad rule functions (`can_move`,
+  `can_use_item`, `can_container`) that decide whether an action works on a
+  given space. `small_questions.rs` contains the fine-grained rule functions
+  for sword whacking, item usage on NPCs/objects/empty space, dropping on
+  containers, and moving into objects.
+
+- `src/reality/time/space_mutation.rs` — the operations that actually mutate
+  space. `apply_placement_from_inv()` takes items out of an inventory and
+  places them into a region; `put_container()` drops an inventory into a
+  container or merges it into an existing one.
+
+- `src/tests/` — unit tests. `mod.rs` declares all test modules plus the
+  shared test-support module. `constructors_for_tests.rs` builds a test
+  world and the standard object/location pairs used across tests, including
+  the "goofy" test locations. `basic_time_rules_test.rs` tests move, drop,
+  and item-use validation. `inventory_test.rs` tests item addition,
+  subtraction, and inventory merging. `space_mutation_test.rs` tests
+  container placement and inventory-based placement, including panic cases.
+  `space_test.rs` tests region settings bounds panicking, the moving-spike
+  constructor requirement, and coordinate shifting. `npc_tests.rs` is empty
+  for now since NPCs don't do much yet.
 
 ## Current state
 
-The foundation is solid: inventory management,
-world creation, placement, container dropping, move/item/drop validation, and
-unit tests for the time rules, inventory, and most space mutation operations are implemented.
-What's missing: the game loop (`tick()`), NPC AI (`think()`), portal
-input/output (`check_portal_input()`/`check_portal_output()`), crafting
-output, death (`delete_dead()`), resource generation/generators, `team_skip`,
-and NPC tests.
+The foundation is solid: inventory management, world/region creation,
+placement, container dropping, and move/item/drop validation are implemented
+with unit test coverage. Missing: the game loop, NPC AI, portal
+input/output, crafting, death cleanup, resource generation, `team_skip`, and
+NPC tests.
 
 ## AI usage
 
-I use local-only AI to edit the code. I have read every single line as if I
-had written it myself, and in fact most of the code is hand written.
-This README is mostly AI-written, but I read to the end,
-making changes as I go. Since the project is so mutable, I don't want to
-re-write the README after every refactor, so I have `llm_read_proj.sh` dump
-the whole project for an LLM, then I read the README myself and fix it.
+Local-only AI is used to edit the code. Most of the code is hand-written,
+but this README is largely AI-written: `llm_read_proj.sh` dumps the whole
+project for an LLM, and the author reads the result and fixes the README by
+hand rather than re-writing it after every refactor.
