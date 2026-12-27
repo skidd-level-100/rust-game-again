@@ -1,6 +1,6 @@
 use crate::reality::space::matter::Object;
 use crate::reality::space::{Direction, Destination};
-use crate::reality::space::items::{ItemType, Inventory, Item};
+use crate::reality::space::items::{ItemType, Inventory};
 use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
@@ -26,23 +26,6 @@ impl Npc {
             body: Object::new_boring(ObjectType::Body),
             inventory: inv,
         }
-    }
-
-    pub fn make_inv_from_self(&mut self, item_type: ItemType, amount: usize) -> Option<Inventory> {
-        
-        let inv_has = Item::get_count_from_option(self.inventory.get(item_type));
-
-        if (inv_has < amount) {
-            return None
-        }
-
-        self.inventory.lose_item(item_type, amount);
-
-        let mut new_inv = Inventory::new();
-        new_inv.add_item(item_type, amount);
-
-        return Some(new_inv)
-        
     }
 
     fn face(&mut self, dir: Direction) {

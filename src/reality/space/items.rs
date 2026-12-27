@@ -1,4 +1,4 @@
-// Items are metadata for objects. Solid item objects use matter::ObjectType::Container(Inventory)
+use crate::reality::space::matter::ObjectType;
 
 #[repr(usize)]
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
@@ -12,15 +12,28 @@ pub enum ItemType {
     Spike,
 
 }
-// dont count Garbage its a placeholder for Inventory::new()
+
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
 type Items = [Option<Item>; ITEM_COUNT];
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Item {
 
     r#type: ItemType,
     count: usize,
+
+}
+
+impl ItemType {
+
+    pub fn to_object_type(&self) -> ObjectType {
+        match self {
+            ItemType::Brick => ObjectType::Brick,
+            ItemType::Gate => ObjectType::Gate,
+            ItemType::Spike => ObjectType::Spike,
+            _ => panic!("item object mis-match"),
+        }
+    }
 
 }
 
@@ -55,7 +68,7 @@ impl Item {
 }
 
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Inventory{
     items: Items,
 }
@@ -115,6 +128,11 @@ impl Inventory {
         
         return &self.items[item_type as usize];
 
+    }
+
+    // do i have enough of item?
+    pub fn has_enough(&self, item_type: ItemType, amount: usize) -> bool {
+        return Item::get_count_from_option(self.get(item_type)) >= amount
     }
 
     pub fn consume_inv(&mut self, other_inv: Inventory){

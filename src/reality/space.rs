@@ -13,7 +13,7 @@ use crate::reality::time::basic_rules::physically_possible;
 
 pub type AllNodes = HashMap<TwoDimensionalCoordinate, NpcOrObject>;
 
-pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::AREA_COUNT - 1
+pub type Destination = usize; // should hold the Region id; max valid value is crate::reality::REGION_COUNT - 1
 
 pub struct NpcInPortal{dest: Destination, npc: Npc} // for portals later
 pub type NpcPortalWait = Vec<NpcInPortal>;
@@ -27,19 +27,13 @@ pub struct TwoDimensionalCoordinate {
 }
 
 impl TwoDimensionalCoordinate {
+
+    //coord bumpers
     pub fn pretend_shift(&self, dir: Direction) -> TwoDimensionalCoordinate {
 
-        let mut shifted_coord = self.clone();
-
-        match dir {
-            Direction::PosX => shifted_coord.x += 1,
-            Direction::PosY => shifted_coord.y += 1,
-            Direction::NegX => shifted_coord.x = shifted_coord.x.saturating_sub(1),
-            Direction::NegY => shifted_coord.y = shifted_coord.y.saturating_sub(1),
-            Direction::Still => {},
-        }
-
-        return shifted_coord
+        let mut self_clone = self.clone();
+        self_clone.shift(dir);
+        return self_clone;
 
     }
 
@@ -55,13 +49,18 @@ impl TwoDimensionalCoordinate {
 
     }
 
+    // OOB check
+    pub fn in_bounds(&self, bounds: &TwoDimensionalCoordinate) -> bool {
+        return self.x < bounds.x && self.y < bounds.y
+    }
+
 }
 
-// according to my LLM default rust hash iterates over every value and calls a hash on it, this clever workaround combines the numbers and then only hashes one.
+// packed coordinate hashing, one hash only
 impl Hash for TwoDimensionalCoordinate {
     fn hash<H: Hasher>(&self, state: &mut H) {
         // Pack x into the high bits, y into the low bits
-        let combined = (self.x << 16) | self.y; //TODO actaully learn WTF is going on here, currently the LLM is doing *most* of the heavy lifting.
+        let combined = (self.x << 16) | self.y;
         combined.hash(state);
     }
 }
@@ -129,15 +128,13 @@ impl Region {
     //if werks return true
     pub fn set_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject) -> bool {
         
-        // technically yhe code in apply_placement already checks that its in a None but it seemed dumb to leave a pub function that can break stuff.
         // ensure placement on None otherwise dont place and return false.
         match self.get_pos_ro(location) {
             None => {
 
-                let region_bounds = self.settings.get_bounds();
-
                 // 1. check the destination is within region bounds
-                if (location.x >= region_bounds.x || location.y >= region_bounds.y) {
+                // this uses the ONE shared in_bounds() helper instead of its own duplicate copy
+                if (! location.in_bounds(self.settings.get_bounds())) {
                     return false; // out of bounds, move not possible
                 }
 
@@ -175,7 +172,7 @@ impl RegionSettings {
     pub fn new(bounds: TwoDimensionalCoordinate) -> RegionSettings {
 
         if ( bounds.x > MAX_COORDINATE_ALLOWED || bounds.y > MAX_COORDINATE_ALLOWED){
-            panic!("Region is WAY to big in order for hashing to work fast max area is {}, but you may increase this.", MAX_COORDINATE_ALLOWED);
+            panic!("Region is to big in order for hashing to work fast.");
         }
 
         return RegionSettings {
@@ -194,7 +191,7 @@ impl RegionSettings {
     }
 
     pub fn get_object_count(&self) -> &usize {
-        return &self.object_count;
+        return &self.object_count
     }
 
     pub fn add_npc_count(&mut self, count: usize) {
@@ -202,7 +199,7 @@ impl RegionSettings {
     }
 
     pub fn get_npc_count(&self) -> &usize {
-        return &self.npc_count;
+        return &self.npc_count
     }
 
 }

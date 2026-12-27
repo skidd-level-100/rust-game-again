@@ -3,7 +3,7 @@
 use crate::reality::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::space::items::{ItemType, Inventory};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ObjectType {
 
     MovingSpike,
@@ -32,8 +32,7 @@ pub struct Object {
 
 }
 
-// the "default object" - this is how we avoid duplication.
-// every constructor below now only overrides what is special about it.
+// avoid duplication.
 impl Default for Object {
     fn default() -> Object {
         Object {
@@ -47,7 +46,7 @@ impl Default for Object {
             team_skip: true,
             r#type: ObjectType::Spike, 
             item_type: None, // has no item
-            whackable: true, // can take damage invulnerable was too lame of a name
+            whackable: true, // can take damage, invulnerable was too lame of a name
 
         }
     }
@@ -112,8 +111,13 @@ impl Object {
                     ..Default::default()
                 }
             },
-            ObjectType::Container(_) => {
-                panic!("please use Object::new_container function instead");
+            ObjectType::Container(inv) => {
+                return Object {
+                skip_tick: false,
+                r#type: ObjectType::Container(inv),
+                whackable: false, // when you run into it you will combine it into your inventory.
+                ..Default::default()
+                }
             }
 
         }
@@ -133,19 +137,13 @@ impl Object {
 
     }
 
-    pub fn new_container(inv: Inventory) -> Object {
-        return Object {
-            skip_tick: false,
-            r#type: ObjectType::Container(inv),
-            whackable: false, // when you run into it you will combine it into your inventory.
-            ..Default::default()
-        }
-    
-    }
-
     //mutators
     pub fn add_count(&mut self, count: usize){
         self.count = self.count.saturating_add(count);
+    }
+
+    pub fn sub_count(&mut self, count: usize){
+        self.count = self.count.saturating_sub(count);
     }
 
     //getters
@@ -153,6 +151,10 @@ impl Object {
 
         return &self.item_type;
 
+    }
+
+    pub fn get_count(&self) -> usize {
+        return self.count;
     }
 
 }

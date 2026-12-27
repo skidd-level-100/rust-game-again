@@ -7,8 +7,8 @@ use crate::reality::time::basic_rules::small_questions::{
     can_move_into_object,
 };
 
-use crate::reality::time::NpcOrObject;
-use crate::reality::time::ItemType;
+use crate::reality::space::NpcOrObject;
+use crate::reality::space::items::ItemType;
 
 // can something move into this space?
 pub fn can_move(space: Option<&NpcOrObject>) -> bool {
@@ -28,7 +28,7 @@ pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
         // attempt to use item on Npc
         Some(NpcOrObject::Npc(_)) => can_use_item_on_npc(item_type),
         // can you try to use this on an object?
-        Some(NpcOrObject::Object(obj)) => can_use_item_on_object(item_type, &obj),
+        Some(NpcOrObject::Object(obj)) => can_use_item_on_object(item_type, obj),
     }
 }
 
@@ -37,8 +37,8 @@ pub fn can_container (space: Option<&NpcOrObject>) -> bool {
 
     match space {
         None => true,
+        Some(NpcOrObject::Npc(_)) => false,
         Some(NpcOrObject::Object(obj)) => can_drop_on_object(&obj.r#type),
-        _ => false
     }
 
 }
