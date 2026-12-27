@@ -1,7 +1,7 @@
 # Basic Game Rust 2
 
 A 2D simulation game project written in Rust, focused on NPC AI. The actual
-learning algorithm may live on the author's own machine and never be added,
+learning algorithm may live my machine will never be added,
 but the surrounding game code is.
 
 The project is early-stage. `main()` is a `todo!()`, and the game loop, NPC
@@ -43,7 +43,7 @@ Stubbed (`todo!()`):
   whackable.
 - **Placement rules**: Move is blocked only by solid objects; UseItem with a
   sword whacks everything except portals and containers; Drop works only on
-  containers. All covered by tests.
+  containers or empty space. All covered by tests.
 
 ## Project structure
 
@@ -61,8 +61,8 @@ Stubbed (`todo!()`):
   governing region count and coordinate limits, and a stubbed portal output
   function.
 
-- `src/reality/space.rs` — the spatial core module. Defines coordinates,
-  directions, the enum for whether a space holds an object or an NPC, the
+- `src/reality/space.rs` — Defines coordinates, directions, 
+  the enum for whether a space holds an object or an NPC, the
   `Region` struct (a hash map of all nodes plus settings and portal buffers),
   region settings with bounds/count getters, and stubbed portal input and
   death-cleanup functions. Coordinate functions exist for shifting, cloning
@@ -75,7 +75,7 @@ Stubbed (`todo!()`):
 - `src/reality/space/items.rs` — item types, item metadata, and the
   `Inventory` struct. Includes the item-to-object type mapping function,
   item constructors and count getters, and inventory functions for adding,
-  removing, looking up, checking sufficiency, and merging items.
+  removing, looking up, checking if you have N items, and merging Inventory's.
 
 - `src/reality/body_mind.rs` — the NPC module. Defines the `Npc` struct (with
   a texture, brain, body, and inventory), the NPC constructor that spawns it
@@ -87,7 +87,7 @@ Stubbed (`todo!()`):
 
 - `src/reality/time.rs` — the game-loop module declaration. Contains a
   stubbed `tick()` function; the planned rule is that actions execute in
-  coordinate order, closer to (0,0) means sooner.
+  coordinate order, closer to (0,0) means sooner in the tick loop.
 
 - `src/reality/time/basic_rules/` — per-tick game rules. `mod.rs` exposes the
   `physically_possible()` function that validates an action at a location.
@@ -125,5 +125,7 @@ NPC tests.
 
 Local-only AI is used to edit the code. Most of the code is hand-written,
 but this README is largely AI-written: `llm_read_proj.sh` dumps the whole
-project for an LLM, and the author reads the result and fixes the README by
+project for an LLM, and I read the result and apply fixes to the README by
 hand rather than re-writing it after every refactor.
+
+This time the original fully AI README is available as a commit, and my change's to it are documented.
