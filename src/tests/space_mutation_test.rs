@@ -37,7 +37,7 @@ fn put_container_helper(fnargs: PutContainerHelperArgs, region: &mut Region){
     let mut test_inv = Inventory::new();
     test_inv.add_item(fnargs.item_type, fnargs.count_in_inventory);
 
-    let did_apply = put_container(test_inv,&fnargs.place_at,region);
+    let did_apply = put_container(test_inv, &fnargs.place_at, region);
     assert_eq!(fnargs.should_work, did_apply, "didnt apply properly");
 
     let space_mutation_test = region.get_pos_ro(&fnargs.place_at);
@@ -57,6 +57,10 @@ fn put_container_helper(fnargs: PutContainerHelperArgs, region: &mut Region){
 
                     assert!(got_item_count == fnargs.count_check, "incorrect count set");
                 },
+                ObjectType::BlackHole => {
+
+                    assert_eq!((obj.get_health() as usize), (obj.get_base_health() as usize) + test_inv.count_total_items(), "Black hole health didnt add correctly.");
+                }
                 _ => assert!(!did_apply)
 
             }
@@ -114,6 +118,14 @@ fn put_container_test (){
                     ..PutContainerHelperArgs::default()
                 }, object_region);
 
+            }
+            ObjectType::BlackHole => { // BlackHoles CAN accept a dropped inventory: item total becomes health
+                put_container_helper(PutContainerHelperArgs {
+                    item_type: ItemType::Brick,
+                    place_at: coords.clone(),
+                    should_work: true,
+                    ..PutContainerHelperArgs::default()
+                }, object_region);
             }
             _ => { // should only be able to place container onto container
 
@@ -224,7 +236,7 @@ fn apply_normal_object_placement_from_inv_test() {
     let mut inv = Inventory::new();
     inv.add_item(ItemType::Brick, 69);   // enough for ONE brick placement
     inv.add_item(ItemType::Gate,  420);  // enough for ONE gate placement
-    inv.add_item(ItemType::Spike, 256);  // enough for ONE spike placement
+    inv.add_item(ItemType::Spike, 512);  // enough for ONE spike placement and ONE BlackHole placement
 
     // loop over every normal object: place its matching item, expect success ONLY on a match
     for (obj_type, coords) in obj_cord_pairs.iter() {
@@ -240,6 +252,7 @@ fn apply_normal_object_placement_from_inv_test() {
             ObjectType::Body   => (ItemType::Brick, 69,  false), // Body != Brick, mismatch
             ObjectType::Portal(_) => (ItemType::Brick, 69,  false), // Portal != Brick, mismatch
             ObjectType::MovingSpike => (ItemType::Spike, 256, false), // MovingSpike != Spike, mismatch
+            ObjectType::BlackHole => (ItemType::Spike, 256, true), // you can place into BlackHole.
         };
 
         let did_apply = apply_placement_from_inv(
@@ -257,7 +270,12 @@ fn apply_normal_object_placement_from_inv_test() {
             Some(NpcOrObject::Object(obj)) => {
                 let obj_count = obj.get_count();
                 if (expect_apply) {
-                    assert_eq!(obj_count, amount + 1, "a matching object did not grow its count"); // plus one because object already exists at 1 count
+
+                    if (obj.r#type == ObjectType::BlackHole){
+                        assert_eq!(amount + (obj.get_base_health() as usize), (obj.get_health() as usize), "BlackHole did not gain correct health.");
+                    } else {
+                        assert_eq!(obj_count, amount + 1, "a matching object did not grow its count"); // plus one because object already exists at 1 count
+                    }
                 } else {
                     assert_eq!(obj_count, 1, "a mismatched object changed its count anyway");
                 }
