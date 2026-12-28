@@ -7,6 +7,7 @@ use crate::reality::space::items::{ItemType, Inventory};
 pub enum ObjectType {
 
     MovingSpike,
+    BlackHole, // Decaying pre-Portal feed it to become stable portal.
     Portal(Destination), // Destination is what area number to move to.
     Container(Inventory),
     Spike,
