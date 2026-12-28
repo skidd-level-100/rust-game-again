@@ -32,7 +32,22 @@ fn test_item_addition() {
 
     inv.add_item(ItemType::Sword, 0);
 
-    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Sword)), 0, "added 0 swords and have more than 0 swords!")
+    assert_eq!(Item::get_count_from_option(inv.get(ItemType::Sword)), 0, "added 0 swords and have more than 0 swords!");
+
+
+    let count_inv = Inventory::new();
+    let total = count_inv.count_total_items();
+    assert_eq!(total, 0, "counting a blank inventory should return 0");
+    
+    let mut count_inv = Inventory::new();
+    count_inv.add_item(ItemType::Spike, 9);
+    count_inv.add_item(ItemType::Gate, 20);
+    count_inv.add_item(ItemType::Brick, 10);
+    count_inv.add_item(ItemType::Armor, 30);
+    let total = count_inv.count_total_items();
+    assert_eq!(total, 69, "counting a blank inventory with 69 items should return 69");
+    
+
 
     // if werks gud enough
 }
