@@ -48,6 +48,10 @@ pub fn apply_placement_from_inv(
                 from_inv.lose_item(item_type, amount);
                 obj.add_count(amount);
                 return true
+            } else if (obj.r#type == ObjectType::BlackHole){
+                from_inv.lose_item(item_type, amount);
+                obj.add_health(amount);
+                return true
             } else {
                 return false
             }
@@ -86,6 +90,11 @@ pub fn put_container(
             match obj.r#type {
                 ObjectType::Container(ref mut og_inv) => {
                     og_inv.consume_inv(inv);
+                    return true
+                }
+                ObjectType::BlackHole => {
+                    let add_hp = inv.count_total_items();
+                    obj.add_health(add_hp);
                     return true
                 },
                 _ => return false

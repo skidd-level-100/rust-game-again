@@ -39,7 +39,7 @@ fn move_test() {
             ObjectType::Brick | ObjectType::Body => {
                 assert!(!can_move, "shouldnt be able to move inside a solid {obj_type:?}");
             },
-            ObjectType::Gate | ObjectType::Spike | ObjectType::MovingSpike => {
+            ObjectType::Gate | ObjectType::Spike | ObjectType::MovingSpike | ObjectType::BlackHole => {
                 assert!(can_move, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
             },
             ObjectType::Container(_) => {
@@ -89,7 +89,7 @@ fn drop_test() {
         );
 
         match obj_type {
-            ObjectType::Container(_) => {
+            ObjectType::Container(_) | ObjectType::BlackHole => {
                 assert!(can_drop, "you should be able to drop into a container");
             },
             _ => {
@@ -138,7 +138,7 @@ fn use_sword_test() {
         );
 
         match obj_type {
-            ObjectType::Portal(_) => {
+            ObjectType::Portal(_) | ObjectType::BlackHole => {
                 assert!(!can_whack, "you shouldnt be able to whack a {obj_type:?} with a sword");
             },
             ObjectType::Brick | ObjectType::Gate | ObjectType::Spike | ObjectType::Body | ObjectType::MovingSpike => {
@@ -194,8 +194,14 @@ fn use_node_test() {
                 Some(NpcOrObject::Npc(_)) => panic!("during node test there was an unexpected npc in space"),
                 Some(NpcOrObject::Object(obj)) => {
                     match obj.get_object_itemtype() {
-                        None => false,
-                        Some(obj_type) => (item_type == obj_type) //
+                        None => {
+                        if (obj.r#type == ObjectType::BlackHole) {
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                        Some(obj_type) => (item_type == obj_type) // almost the same as can_use_item_on_object()
                     }
                 }
             };
