@@ -19,7 +19,7 @@ pub const GOOFY_LOCATIONS: [(GoofyThings, TwoDimensionalCoordinate); 3]  =  [
 
 use crate::reality::body_mind::Npc;
 
-pub type ObjCoordPairs = [(ObjectType, TwoDimensionalCoordinate); 7];
+pub type ObjCoordPairs = [(ObjectType, TwoDimensionalCoordinate); 8];
 
 pub fn get_test_set() -> (World, ObjCoordPairs) {
 
@@ -35,12 +35,13 @@ pub fn get_test_set() -> (World, ObjCoordPairs) {
         (ObjectType::Body,                         TwoDimensionalCoordinate { x: 69,  y: 69 }),
         (ObjectType::Portal(12),                   TwoDimensionalCoordinate { x: 256, y: 67 }),
         (ObjectType::MovingSpike,                  TwoDimensionalCoordinate { x: 128, y: 67 }),
+        (ObjectType::BlackHole,                    TwoDimensionalCoordinate { x: 67, y: 128 }),
     ];
 
     for (obj_type, coords) in obj_cord_pairs.iter() {
 
         let obj = match obj_type {
-            ObjectType::Brick | ObjectType::Gate | ObjectType::Spike | ObjectType::Body => {
+            ObjectType::Brick | ObjectType::Gate | ObjectType::Spike | ObjectType::Body | ObjectType::BlackHole => {
                 Object::new_boring(*obj_type)
             },
             ObjectType::Portal(dest) => {
