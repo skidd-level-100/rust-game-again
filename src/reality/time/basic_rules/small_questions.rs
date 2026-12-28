@@ -5,7 +5,7 @@ use crate::reality::space::matter::{ObjectType, Object};
 
 pub fn can_whack_object_with_sword(obj_type: &ObjectType) -> bool {
     match obj_type {
-        ObjectType::Portal(_) | ObjectType::Container(_) => false,
+        ObjectType::Portal(_) | ObjectType::Container(_) | ObjectType::BlackHole => false,
         _ => true,
     }
 }
@@ -25,8 +25,14 @@ pub fn can_use_item_on_object(item_type: &ItemType, obj: &Object) -> bool {
         ItemType::Sword => can_whack_object_with_sword(&obj.r#type),
         _ => {
             match obj.get_object_itemtype() {
-                None => false,
-                Some(obj_item_type) => item_type == obj_item_type
+                None => {
+                    if (obj.r#type == ObjectType::BlackHole) {
+                        return true;
+                  } else {
+                        return false
+                    }
+            },
+                Some(obj_item_type) => (item_type == obj_item_type)
             }
         } // you can place into objects that match the item type.
 
@@ -42,7 +48,7 @@ pub fn can_use_item_on_none(item_type: &ItemType) -> bool {
 
 pub fn can_drop_on_object(obj_type: &ObjectType) -> bool {
     match obj_type {
-        ObjectType::Container(_) => true,
+        ObjectType::Container(_) | ObjectType::BlackHole => true,
         _ => false,
     }
 }
