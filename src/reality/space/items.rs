@@ -16,6 +16,11 @@ pub enum ItemType {
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
 type Items = [Option<Item>; ITEM_COUNT];
 
+pub fn blank_array_of_items() -> Items {
+    let items: Items = std::array::from_fn(|i| Item::get_none());
+    return items
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Item {
 
@@ -78,10 +83,8 @@ impl Inventory {
     // creates an empty inventory
    pub fn new() -> Inventory {
 
-      let mut items = std::array::from_fn(|i| Item::get_none()); // requires Copy + Default-like
-
         return Inventory {
-            items,
+            items: blank_array_of_items()
         }
 
     }   
@@ -133,6 +136,15 @@ impl Inventory {
     // do i have enough of item?
     pub fn has_enough(&self, item_type: ItemType, amount: usize) -> bool {
         return Item::get_count_from_option(self.get(item_type)) >= amount
+    }
+
+    // how many items in total do I have?
+    pub fn count_total_items(&self) -> usize {
+        let mut sum: usize = 0;
+        for item in self.items {
+           sum = sum.saturating_add(Item::get_count_from_option(&item));
+        }
+        return sum
     }
 
     pub fn consume_inv(&mut self, other_inv: Inventory){
