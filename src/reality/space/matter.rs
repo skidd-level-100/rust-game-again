@@ -120,6 +120,17 @@ impl Object {
                 ..Default::default()
                 }
             }
+            ObjectType::BlackHole => {
+                let base_hp = 1000;
+                return Object {
+                    skip_tick: false,
+                    r#type: ObjectType::BlackHole,
+                    whackable: false,
+                    base_health: base_hp,
+                    health: base_hp,
+                    ..Default::default()
+                }
+            }
 
         }
 
@@ -143,6 +154,13 @@ impl Object {
         self.count = self.count.saturating_add(count);
     }
 
+    pub fn add_health(&mut self, mut count: usize){
+        if (isize::MAX as usize) < count {
+            count = (isize::MAX as usize);
+        } 
+        self.health = self.health.saturating_add(count as isize);
+    }
+
     pub fn sub_count(&mut self, count: usize){
         self.count = self.count.saturating_sub(count);
     }
@@ -156,6 +174,14 @@ impl Object {
 
     pub fn get_count(&self) -> usize {
         return self.count;
+    }
+
+    pub fn get_health(&self) -> isize {
+        return self.health;
+    }
+
+    pub fn get_base_health(&self) -> isize {
+        return self.base_health;
     }
 
 }
