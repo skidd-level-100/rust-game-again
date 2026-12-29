@@ -54,14 +54,16 @@ impl TwoDimensionalCoordinate {
         self.x < bounds.x && self.y < bounds.y
     }
 
+    pub fn pack_into_one_number(&self) -> usize {
+        ((self.x << 16) | self.y)
+    }
 }
 
 // packed coordinate hashing, one hash only
 impl Hash for TwoDimensionalCoordinate {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        // Pack x into the high bits, y into the low bits
-        let combined = (self.x << 16) | self.y;
-        combined.hash(state);
+        // Pack x into the high bits, y into the low bits and then hash it
+        self.pack_into_one_number().hash(state);
     }
 }
 
