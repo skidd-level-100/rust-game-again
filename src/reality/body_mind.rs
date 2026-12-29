@@ -28,6 +28,7 @@ impl Npc {
         }
     }
 
+    // will be used in basic AI algorithm later.
     fn face(&mut self, dir: Direction) {
 
         self.body.facing = dir;
