@@ -37,9 +37,9 @@ pub fn apply_placement_from_inv(
             // only take from inv when placement actually applied
             if worked {
                 from_inv.lose_item(item_type, amount);
-                return true
+                true
             } else {
-                return false
+                false
             }
 
         },
@@ -47,17 +47,17 @@ pub fn apply_placement_from_inv(
             if (place_type == obj.r#type) {
                 from_inv.lose_item(item_type, amount);
                 obj.add_count(amount);
-                return true
+                true
             } else if (obj.r#type == ObjectType::BlackHole){
                 from_inv.lose_item(item_type, amount);
                 obj.add_health(amount);
-                return true
+                true
             } else {
-                return false
+                false
             }
         },
         Some(NpcOrObject::Npc(_)) => {
-            return false
+            false
         }
     }
 
@@ -82,7 +82,7 @@ pub fn put_container(
             
             let place_this_node = NpcOrObject::Object(container);
 
-            return region.set_node(location, place_this_node);
+            region.set_node(location, place_this_node)
 
         },
         Some(NpcOrObject::Object(obj)) => {
@@ -90,14 +90,14 @@ pub fn put_container(
             match obj.r#type {
                 ObjectType::Container(ref mut og_inv) => {
                     og_inv.consume_inv(inv);
-                    return true
+                    true
                 }
                 ObjectType::BlackHole => {
                     let add_hp = inv.count_total_items();
                     obj.add_health(add_hp);
-                    return true
+                    true
                 },
-                _ => return false
+                _ => false
             }
 
         },

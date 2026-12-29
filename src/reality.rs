@@ -49,7 +49,7 @@ impl World {
             );
         }
 
-        return world_artifact
+        world_artifact
 
     }
 

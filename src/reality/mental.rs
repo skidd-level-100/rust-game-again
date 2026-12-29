@@ -15,7 +15,7 @@ impl Brain {
     
     pub fn new() -> Brain {
         
-        return Brain {
+        Brain {
             chosen_action: Action::Move, // default move is to stay Still
             item_use_amount: 0,
         }
@@ -29,7 +29,7 @@ impl Brain {
 
     // reads chosen_action
     pub fn get_choice(&self) -> & Action {
-        return & self.chosen_action
+        & self.chosen_action
     }
 
 }

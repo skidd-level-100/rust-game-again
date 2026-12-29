@@ -29,5 +29,5 @@ Plan:
 pub fn tick(mut region: Region) -> Region {
     todo!("time not implemented yet!");
 
-    return region
+    region
 }

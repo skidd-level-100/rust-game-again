@@ -20,7 +20,7 @@ impl Npc {
         let mut inv = Inventory::new();
         inv.add_item(ItemType::Sword, 1);
 
-        return Npc {
+        Npc {
             texture: None,
             brain: Brain::new(),
             body: Object::new_boring(ObjectType::Body),

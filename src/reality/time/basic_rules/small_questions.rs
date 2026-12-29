@@ -26,11 +26,7 @@ pub fn can_use_item_on_object(item_type: &ItemType, obj: &Object) -> bool {
         _ => {
             match obj.get_object_itemtype() {
                 None => {
-                    if (obj.r#type == ObjectType::BlackHole) {
-                        return true;
-                  } else {
-                        return false
-                    }
+                    obj.r#type == ObjectType::BlackHole
             },
                 Some(obj_item_type) => (item_type == obj_item_type)
             }

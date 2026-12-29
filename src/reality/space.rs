@@ -33,7 +33,7 @@ impl TwoDimensionalCoordinate {
 
         let mut self_clone = self.clone();
         self_clone.shift(dir);
-        return self_clone;
+        self_clone
 
     }
 
@@ -51,7 +51,7 @@ impl TwoDimensionalCoordinate {
 
     // OOB check
     pub fn in_bounds(&self, bounds: &TwoDimensionalCoordinate) -> bool {
-        return self.x < bounds.x && self.y < bounds.y
+        self.x < bounds.x && self.y < bounds.y
     }
 
 }
@@ -104,25 +104,25 @@ impl Region {
         let bounds = settings.get_bounds(); 
         let region_area = bounds.x * bounds.y;
 
-        let region_artifact = Region {
+        
+
+        Region {
 
             all_nodes: AllNodes::with_capacity_and_hasher(region_area, Default::default()),
             settings: settings.clone(),
             npcs_output_portal: NpcPortalWait::with_capacity(region_area), 
             npcs_input_next: MultipleNpcs::with_capacity(region_area / 2),
-        };
-
-        return region_artifact
+        }
     }
 
     // lets you read a space in all_nodes
     pub fn get_pos_ro(&self, coords: &TwoDimensionalCoordinate) -> Option<&NpcOrObject> {
-        return self.all_nodes.get(&coords);
+        self.all_nodes.get(coords)
     }
 
     // lets you read/write a space in all_nodes
     pub fn get_pos_rw(&mut self, coords: &TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
-        return self.all_nodes.get_mut(&coords);
+        self.all_nodes.get_mut(coords)
     }
 
     //if werks return true
@@ -139,10 +139,10 @@ impl Region {
                 }
 
                 self.all_nodes.insert(location.clone(), node);
-                return true
+                true
             },
-            _ => return false
-        };
+            _ => false
+        }
     }
 
     // will check for Npcs in npcs_input_next and incarnate them into self.all_nodes
@@ -175,15 +175,15 @@ impl RegionSettings {
             panic!("Region is to big in order for hashing to work fast.");
         }
 
-        return RegionSettings {
-            bounds: bounds,
+        RegionSettings {
+            bounds,
             npc_count: 0,
             object_count: 0,
         }
     }
 
     pub fn get_bounds(&self) -> &TwoDimensionalCoordinate {
-        return &self.bounds
+        &self.bounds
     }
 
     pub fn add_object_count(&mut self, count: usize) {
@@ -191,7 +191,7 @@ impl RegionSettings {
     }
 
     pub fn get_object_count(&self) -> &usize {
-        return &self.object_count
+        &self.object_count
     }
 
     pub fn add_npc_count(&mut self, count: usize) {
@@ -199,7 +199,7 @@ impl RegionSettings {
     }
 
     pub fn get_npc_count(&self) -> &usize {
-        return &self.npc_count
+        &self.npc_count
     }
 
 }
