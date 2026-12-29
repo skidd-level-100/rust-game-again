@@ -17,7 +17,7 @@ const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::
 type Items = [Option<Item>; ITEM_COUNT];
 
 pub fn blank_array_of_items() -> Items {
-    let items: Items = std::array::from_fn(|i| Item::get_none());
+    let items: Items = std::array::from_fn(|_| None);
     items
 }
 
@@ -53,11 +53,6 @@ impl Item {
 
     pub fn get_count(&self) -> usize {
         self.count
-    }
-
-    // stupid fix for a stupid problem
-    pub fn get_none() -> Option<Item> {
-        None
     }
 
     //mwahah
