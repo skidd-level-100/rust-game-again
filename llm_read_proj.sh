@@ -1,5 +1,4 @@
 #!/bin/bash
-# number_rs.sh - label + line-number all .rs files in the project
 clear # for debug
 
 DIR="/root/code/basic-game-rust-2"   # project path
