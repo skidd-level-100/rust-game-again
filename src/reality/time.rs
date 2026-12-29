@@ -27,7 +27,27 @@ Plan:
 
 */
 pub fn tick(mut region: Region) -> Region {
-    todo!("time not implemented yet!");
+    // collect the coordinates of every node
+    let all_nodes_ro = region.get_all_nodes_ro();
+    let mut tick_coords: Vec<TwoDimensionalCoordinate> = all_nodes_ro.keys().cloned().collect(); // snapshot all current object coords
+
+    // sort: x matters more, y breaks ties
+    tick_coords.sort_unstable_by_key(|c| c.pack_into_one_number()); 
+
+    // main tick loop
+    for node_cord in tick_coords {
+
+        match region.get_pos_rw(&node_cord) {
+            Some(NpcOrObject::Npc(npc)) => {
+                todo!("tick Npcs")
+            }
+            Some(NpcOrObject::Object(obj)) => {
+                todo!("tick Objects")
+            }
+            None => panic!("Bullshit happened! indexed a None for tick loop.")
+        }
+
+    }
 
     region
 }

@@ -117,6 +117,11 @@ impl Region {
         }
     }
 
+    //getters 
+
+    pub fn get_all_nodes_ro(&self) -> &AllNodes {
+        &self.all_nodes
+    }
     // lets you read a space in all_nodes
     pub fn get_pos_ro(&self, coords: &TwoDimensionalCoordinate) -> Option<&NpcOrObject> {
         self.all_nodes.get(coords)
