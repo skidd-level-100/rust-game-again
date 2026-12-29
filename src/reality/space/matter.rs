@@ -62,7 +62,7 @@ impl Object {
         match object {
             ObjectType::Spike => {
                 // default is spike cuz yes
-                return Object {
+                Object {
                      item_type: Some(ItemType::Spike),
                     ..Default::default()
                 }
@@ -71,16 +71,16 @@ impl Object {
                 panic!("please use Object::new_moving_spike() function instead");
             },
             ObjectType::Portal(dest) => {
-                return Object {
+                Object {
                     whackable: false,
-                    r#type: ObjectType::Portal(dest.clone()),
+                    r#type: ObjectType::Portal(dest),
                     ..Default::default()
                 }
             },
             ObjectType::Brick => {
                 let base_hp = 10;
 
-                return Object {
+                Object {
                     health: base_hp,
                     base_health: base_hp,
                     r#type: ObjectType::Brick,
@@ -91,7 +91,7 @@ impl Object {
             ObjectType::Gate => {
                 let base_hp = 5;
 
-                return Object {
+                Object {
                     health: base_hp,
                     base_health: base_hp,
                     team_skip: false,
@@ -103,7 +103,7 @@ impl Object {
             ObjectType::Body => {
                 let base_hp = 20;
 
-                return Object {
+                Object {
                     facing: Direction::Still,
                     health: base_hp,
                     base_health: base_hp,
@@ -113,7 +113,7 @@ impl Object {
                 }
             },
             ObjectType::Container(inv) => {
-                return Object {
+                Object {
                 skip_tick: false,
                 r#type: ObjectType::Container(inv),
                 whackable: false, // when you run into it you will combine it into your inventory.
@@ -122,7 +122,7 @@ impl Object {
             }
             ObjectType::BlackHole => {
                 let base_hp = 1000;
-                return Object {
+                Object {
                     skip_tick: false,
                     r#type: ObjectType::BlackHole,
                     whackable: false,
@@ -140,7 +140,7 @@ impl Object {
     // these functions crate complex objects (need args)
     pub fn new_moving_spike(dir: Direction) -> Object {
 
-        return Object {
+        Object {
             skip_tick: false,
             facing: dir,
             r#type: ObjectType::MovingSpike,
@@ -168,20 +168,20 @@ impl Object {
     //getters
     pub fn get_object_itemtype(&self) -> &Option<ItemType> {
 
-        return &self.item_type;
+        &self.item_type
 
     }
 
     pub fn get_count(&self) -> usize {
-        return self.count;
+        self.count
     }
 
     pub fn get_health(&self) -> isize {
-        return self.health;
+        self.health
     }
 
     pub fn get_base_health(&self) -> isize {
-        return self.base_health;
+        self.base_health
     }
 
 }

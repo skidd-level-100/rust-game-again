@@ -17,8 +17,8 @@ const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::
 type Items = [Option<Item>; ITEM_COUNT];
 
 pub fn blank_array_of_items() -> Items {
-    let items: Items = std::array::from_fn(|i| Item::get_none());
-    return items
+    let items: Items = std::array::from_fn(|_| None);
+    items
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -52,12 +52,7 @@ impl Item {
     }
 
     pub fn get_count(&self) -> usize {
-        return self.count
-    }
-
-    // stupid fix for a stupid problem
-    pub fn get_none() -> Option<Item> {
-        return None
+        self.count
     }
 
     //mwahah
@@ -83,7 +78,7 @@ impl Inventory {
     // creates an empty inventory
    pub fn new() -> Inventory {
 
-        return Inventory {
+        Inventory {
             items: blank_array_of_items()
         }
 
@@ -129,13 +124,13 @@ impl Inventory {
     // read-only access to an items data
     pub fn get(&self, item_type: ItemType) -> &Option<Item> {
         
-        return &self.items[item_type as usize];
+        &self.items[item_type as usize]
 
     }
 
     // do i have enough of item?
     pub fn has_enough(&self, item_type: ItemType, amount: usize) -> bool {
-        return Item::get_count_from_option(self.get(item_type)) >= amount
+        Item::get_count_from_option(self.get(item_type)) >= amount
     }
 
     // how many items in total do I have?
@@ -144,7 +139,7 @@ impl Inventory {
         for item in self.items {
            sum = sum.saturating_add(Item::get_count_from_option(&item));
         }
-        return sum
+        sum
     }
 
     pub fn consume_inv(&mut self, other_inv: Inventory){

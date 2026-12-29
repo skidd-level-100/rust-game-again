@@ -1,7 +1,7 @@
 # Basic Game Rust 2
 
 A 2D simulation game project written in Rust, focused on NPC AI. The actual
-learning algorithm may live my machine will never be added,
+learning algorithm will never be added,
 but the surrounding game code is.
 
 The project is early-stage. `main()` is a `todo!()`, and the game loop, NPC

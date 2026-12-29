@@ -20,7 +20,7 @@ impl Npc {
         let mut inv = Inventory::new();
         inv.add_item(ItemType::Sword, 1);
 
-        return Npc {
+        Npc {
             texture: None,
             brain: Brain::new(),
             body: Object::new_boring(ObjectType::Body),
@@ -28,6 +28,7 @@ impl Npc {
         }
     }
 
+    // will be used in basic AI algorithm later.
     fn face(&mut self, dir: Direction) {
 
         self.body.facing = dir;
