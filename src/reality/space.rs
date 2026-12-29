@@ -130,6 +130,20 @@ impl Region {
     pub fn get_pos_rw(&mut self, coords: &TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
         self.all_nodes.get_mut(coords)
     }
+    // moves a node, use time::basic_rules::physically_possible() before calling this or risk breakage.
+    pub fn move_node(&mut self, from: &TwoDimensionalCoordinate, to: &TwoDimensionalCoordinate) -> bool // should never return false unless your a retard
+    {
+
+        // take the node out of the source slot
+        let node = match self.all_nodes.remove(from) {
+            Some(node) => node,
+            None => return false, // nothing there to move
+        };
+
+        // place the node in the destination slot
+        self.all_nodes.insert(to.clone(), node);
+        true
+    }
 
     //if werks return true
     pub fn set_node(&mut self, location: &TwoDimensionalCoordinate, node: NpcOrObject) -> bool {
@@ -139,7 +153,6 @@ impl Region {
             None => {
 
                 // 1. check the destination is within region bounds
-                // this uses the ONE shared in_bounds() helper instead of its own duplicate copy
                 if (! location.in_bounds(self.settings.get_bounds())) {
                     return false; // out of bounds, move not possible
                 }

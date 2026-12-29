@@ -333,3 +333,39 @@ fn apply_placement_from_inv_test_panic_sword() {
 fn apply_placement_from_inv_test_panic_armor() {
     will_panic_trustmebro(ItemType::Armor);
 }
+
+#[test]
+fn move_test(){
+    /*
+        NOTE:
+
+            this test does not test for invalid placement use physically_possible() to check if you can do an action before you take it.
+    */
+    let (mut test_world, obj_cord_pairs) = get_test_set();
+    let mut selected_region = &mut test_world.areas[1];
+
+    let test_obj = NpcOrObject::Object(
+        Box::new(
+            Object::new_boring(ObjectType::Brick)
+        )
+    );
+
+    let from = TwoDimensionalCoordinate {x: 69, y: 69};
+    let to = TwoDimensionalCoordinate {x: 420, y: 420};
+
+    selected_region.set_node(&from, test_obj);
+
+    selected_region.move_node(&from, &to);
+
+    let moved_obj = selected_region.get_pos_ro(&to);
+
+    match moved_obj {
+        Some(NpcOrObject::Object(obj)) => {
+
+            assert_eq!(obj.r#type, ObjectType::Brick, "Object should be brick")
+
+        },
+        _ => panic!("move did not apply correctly!")
+    } 
+
+}
