@@ -1,5 +1,4 @@
 // the solid world, blocks and bodies
-
 use crate::reality::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::space::items::{ItemType, Inventory};
 
@@ -56,8 +55,46 @@ impl Default for Object {
 
 impl Object {
 
-    // creates objects which don't need specification such as a Brick,Gate,Body or Spike
-    pub fn new_boring(object: ObjectType) -> Object{
+    //mutators
+    pub fn add_count(&mut self, count: usize){
+        self.count = self.count.saturating_add(count);
+    }
+
+    pub fn add_health(&mut self, mut count: usize){
+        if (isize::MAX as usize) < count {
+            count = (isize::MAX as usize);
+        } 
+        self.health = self.health.saturating_add(count as isize);
+    }
+
+    pub fn sub_count(&mut self, count: usize){
+        self.count = self.count.saturating_sub(count);
+    }
+
+    //getters
+    pub fn get_object_itemtype(&self) -> &Option<ItemType> {
+
+        &self.item_type
+
+    }
+
+    pub fn get_count(&self) -> usize {
+        self.count
+    }
+
+    pub fn get_health(&self) -> isize {
+        self.health
+    }
+
+    pub fn get_base_health(&self) -> isize {
+        self.base_health
+    }
+
+}
+
+// all object creators
+impl Object {
+   pub fn new_boring(object: ObjectType) -> Object {
 
         match object {
             ObjectType::Spike => {
@@ -137,7 +174,6 @@ impl Object {
     }
 
 
-    // these functions crate complex objects (need args)
     pub fn new_moving_spike(dir: Direction) -> Object {
 
         Object {
@@ -147,41 +183,6 @@ impl Object {
             ..Default::default()
         }
 
-    }
-
-    //mutators
-    pub fn add_count(&mut self, count: usize){
-        self.count = self.count.saturating_add(count);
-    }
-
-    pub fn add_health(&mut self, mut count: usize){
-        if (isize::MAX as usize) < count {
-            count = (isize::MAX as usize);
-        } 
-        self.health = self.health.saturating_add(count as isize);
-    }
-
-    pub fn sub_count(&mut self, count: usize){
-        self.count = self.count.saturating_sub(count);
-    }
-
-    //getters
-    pub fn get_object_itemtype(&self) -> &Option<ItemType> {
-
-        &self.item_type
-
-    }
-
-    pub fn get_count(&self) -> usize {
-        self.count
-    }
-
-    pub fn get_health(&self) -> isize {
-        self.health
-    }
-
-    pub fn get_base_health(&self) -> isize {
-        self.base_health
     }
 
 }
