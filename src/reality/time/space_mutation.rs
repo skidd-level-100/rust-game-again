@@ -30,7 +30,7 @@ pub fn apply_placement_from_inv(
             obj.sub_count(1);
             obj.add_count(amount); // undoes the count of one
 
-            let place_this_node = NpcOrObject::Object(obj);
+            let place_this_node = NpcOrObject::Object(Box::new(obj));
 
             let worked = region.set_node(location, place_this_node);
 
@@ -80,7 +80,7 @@ pub fn put_container(
 
             let container = Object::new_boring(ObjectType::Container(inv));
             
-            let place_this_node = NpcOrObject::Object(container);
+            let place_this_node = NpcOrObject::Object(Box::new(container));
 
             region.set_node(location, place_this_node)
 

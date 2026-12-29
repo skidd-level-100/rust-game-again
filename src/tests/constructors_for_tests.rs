@@ -55,12 +55,12 @@ pub fn get_test_set() -> (World, ObjCoordPairs) {
             },
         };
 
-        let node = NpcOrObject::Object(obj);
+        let node = NpcOrObject::Object(Box::new(obj));
         selected_area.set_node(coords, node);
     }
 
     // Goofy things
-    let npc_node = NpcOrObject::Npc(Npc::new());
+    let npc_node = NpcOrObject::Npc(Box::new(Npc::new()));
     selected_area.set_node(&GOOFY_LOCATIONS[0].1, npc_node);
     
     return (test_world, obj_cord_pairs)

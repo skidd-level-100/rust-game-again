@@ -78,9 +78,8 @@ pub enum Direction {
 }
 
 pub enum NpcOrObject {
-
-    Object(Object),
-    Npc(Npc),
+    Object(Box<Object>),
+    Npc(Box<Npc>),
 
 }
 
