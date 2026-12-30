@@ -355,7 +355,7 @@ fn move_test(){
 
     selected_region.set_node(&from, test_obj);
 
-    selected_region.move_node(&from, &to);
+    selected_region.move_node_unsafe(&from, &to);
 
     let moved_obj = selected_region.get_pos_ro(&to);
 

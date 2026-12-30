@@ -19,7 +19,7 @@ pub enum ObjectType {
 pub struct Object {
 
     pub facing: Direction,
-    skip_tick: bool, // skip the current tick
+    pub skip_tick: bool, // skip the current tick
     health: isize, // HP of current count
     base_health: isize, // HP per count
     team: usize, // cant damage own team

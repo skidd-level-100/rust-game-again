@@ -29,7 +29,7 @@ pub struct TwoDimensionalCoordinate {
 impl TwoDimensionalCoordinate {
 
     //coord bumpers
-    pub fn pretend_shift(&self, dir: Direction) -> TwoDimensionalCoordinate {
+    pub fn pretend_shift(&self, dir: &Direction) -> TwoDimensionalCoordinate {
 
         let mut self_clone = self.clone();
         self_clone.shift(dir);
@@ -37,7 +37,7 @@ impl TwoDimensionalCoordinate {
 
     }
 
-    pub fn shift(&mut self, dir: Direction) {
+    pub fn shift(&mut self, dir: &Direction) {
 
         match dir {
             Direction::PosX => self.x += 1,
@@ -67,6 +67,7 @@ impl Hash for TwoDimensionalCoordinate {
     }
 }
 
+#[derive(Clone)]
 pub enum Direction {
 
     PosX,
@@ -131,7 +132,7 @@ impl Region {
         self.all_nodes.get_mut(coords)
     }
     // moves a node, use time::basic_rules::physically_possible() before calling this or risk breakage.
-    pub fn move_node(&mut self, from: &TwoDimensionalCoordinate, to: &TwoDimensionalCoordinate) -> bool // should never return false unless your a retard
+    pub fn move_node_unsafe(&mut self, from: &TwoDimensionalCoordinate, to: &TwoDimensionalCoordinate) -> bool // should never return false unless your a retard
     {
 
         // take the node out of the source slot
