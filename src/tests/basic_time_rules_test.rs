@@ -8,7 +8,7 @@ I dont pay as much attention to test code beacause its not runtime code so as lo
 
 
 use crate::reality::{MAX_COORDINATE_ALLOWED};
-use crate::reality::time::basic_rules::{physically_possible};
+use crate::reality::time::basic_rules::{physically_possible, RegionMutation};
 
 use crate::reality::space::matter::{Object, ObjectType};
 use crate::reality::space::items::{ItemType, Inventory};
@@ -37,17 +37,14 @@ fn move_test() {
 
         match obj_type {
             ObjectType::Brick | ObjectType::Body => {
-                assert!(!can_move, "shouldnt be able to move inside a solid {obj_type:?}");
+                assert_eq!(can_move, RegionMutation::Impossible, "shouldnt be able to move inside a solid {obj_type:?}");
             },
-            ObjectType::Gate | ObjectType::Spike | ObjectType::MovingSpike | ObjectType::BlackHole => {
-                assert!(can_move, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
+            ObjectType::Spike | ObjectType::MovingSpike | ObjectType::BlackHole | ObjectType::Container(_) | ObjectType::Portal(_) => {
+                assert_eq!(can_move, RegionMutation::Interact, "interacting via moving into {obj_type:?} should be possible");
             },
-            ObjectType::Container(_) => {
-                assert!(can_move, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
-            },
-            ObjectType::Portal(_) => {
-                assert!(can_move, "you should be able to move into a portal");
-            },
+            ObjectType::Gate => {
+                assert_eq!(can_move, RegionMutation::Move, "moving into a {obj_type:?} should be possible (though you never actaully move into it, you just interact with it.)");
+            }
         }
     }
 
@@ -66,8 +63,8 @@ fn move_test() {
         */
 
         match goofy_thing {
-            GoofyThings::Npc | GoofyThings::OutOfBounds => assert!(!can_move, "you should not be able to move into {goofy_thing:?}"), 
-            GoofyThings::EmptySpace => assert!(can_move, "you should be able to move into an empty space")
+            GoofyThings::Npc | GoofyThings::OutOfBounds => assert_eq!(can_move, RegionMutation::Impossible, "you should not be able to move into {goofy_thing:?}"), 
+            GoofyThings::EmptySpace => assert_eq!(can_move, RegionMutation::Move, "you should be able to move into an empty space")
         }
     }
 }
@@ -90,10 +87,10 @@ fn drop_test() {
 
         match obj_type {
             ObjectType::Container(_) | ObjectType::BlackHole => {
-                assert!(can_drop, "you should be able to drop into a container");
+                assert_eq!(can_drop, RegionMutation::Drop, "you should be able to drop into a {obj_type:?}");
             },
             _ => {
-                assert!(!can_drop, "you shoudnt be able to drop items into a {obj_type:?}");
+                assert_eq!(can_drop, RegionMutation::Impossible, "you shoudnt be able to drop items into a {obj_type:?}");
             }
         }
     }
@@ -115,8 +112,8 @@ fn drop_test() {
         */
 
         match goofy_thing {
-            GoofyThings::Npc | GoofyThings::OutOfBounds => assert!(! can_drop, "you should not be able to drop into {goofy_thing:?}"), 
-            GoofyThings::EmptySpace => assert!(can_drop, "you should be able to drop into an empty space")
+            GoofyThings::Npc | GoofyThings::OutOfBounds => assert_eq!(can_drop, RegionMutation::Impossible, "you should not be able to drop into {goofy_thing:?}"), 
+            GoofyThings::EmptySpace => assert_eq!(can_drop, RegionMutation::Drop, "you should be able to drop into an empty space")
         }
     }
 
@@ -138,14 +135,11 @@ fn use_sword_test() {
         );
 
         match obj_type {
-            ObjectType::Portal(_) | ObjectType::BlackHole => {
-                assert!(!can_whack, "you shouldnt be able to whack a {obj_type:?} with a sword");
-            },
             ObjectType::Brick | ObjectType::Gate | ObjectType::Spike | ObjectType::Body | ObjectType::MovingSpike => {
-                assert!(can_whack, "you should be able to whack a {obj_type:?} with a sword");
+                assert_eq!(can_whack, RegionMutation::Whack, "you should be able to whack a {obj_type:?} with a sword");
             },
-            ObjectType::Container(_) => {
-                assert!(!can_whack, "you should not be able to whack a {obj_type:?} with a sword");
+            ObjectType::Container(_) | ObjectType::Portal(_) | ObjectType::BlackHole=> {
+                assert_eq!(can_whack, RegionMutation::Impossible, "you should not be able to whack a {obj_type:?} with a sword");
             }
         }
     }
@@ -166,8 +160,8 @@ fn use_sword_test() {
         */
 
         match goofy_thing {
-            GoofyThings::OutOfBounds | GoofyThings::EmptySpace => assert!(! can_whack, "you should not be able to whack {goofy_thing:?} with sword!"),
-            GoofyThings::Npc => assert!(can_whack, "You should be able to hit an Npc with a Sword")
+            GoofyThings::OutOfBounds | GoofyThings::EmptySpace => assert_eq!(can_whack, RegionMutation::Impossible, "you should not be able to whack {goofy_thing:?} with sword!"),
+            GoofyThings::Npc => assert_eq!(can_whack, RegionMutation::Whack, "You should be able to hit an Npc with a Sword")
         }
     }
 }
@@ -189,6 +183,7 @@ fn use_node_test() {
                 Action::UseItem(*item_type)
             );
 
+            //honestly this is basically duplicate code but whatever
             let matches = match selected_region.get_pos_ro(coords) {
                 None => panic!("during node test there was an unexpected None space"),
                 Some(NpcOrObject::Npc(_)) => panic!("during node test there was an unexpected npc in space"),
@@ -196,17 +191,23 @@ fn use_node_test() {
                     match obj.get_object_itemtype() {
                         None => {
                         if (obj.r#type == ObjectType::BlackHole) {
-                            true
+                            RegionMutation::Place
                         } else {
-                            false
+                            RegionMutation::Impossible
                         }
                     }
-                        Some(obj_type) => (item_type == obj_type) // almost the same as can_use_item_on_object()
+                        Some(obj_type) => {
+                            if (item_type == obj_type) {
+                                RegionMutation::Place
+                            } else {
+                                RegionMutation::Impossible
+                            }
+                        }
                     }
                 }
             };
 
-            assert_eq!(can_place, matches, "cant place {item_type:?} on own type.");
+            assert_eq!(can_place, matches, "place {item_type:?} at a {obj_type:?} node should be {matches:?}");
 
         }
 
@@ -225,8 +226,8 @@ fn use_node_test() {
             */
 
             match goofy_thing {
-                GoofyThings::Npc | GoofyThings::OutOfBounds => assert!(! can_place, "you should not be able to place {item_type:?} into {goofy_thing:?}"), 
-                GoofyThings::EmptySpace => assert!(can_place, "you should be able to place {item_type:?} into empty space")
+                GoofyThings::Npc | GoofyThings::OutOfBounds => assert_eq!(can_place, RegionMutation::Impossible, "you should not be able to place {item_type:?} into {goofy_thing:?}"), 
+                GoofyThings::EmptySpace => assert_eq!(can_place, RegionMutation::Place, "you should be able to place {item_type:?} into empty space")
             }
         }
     }

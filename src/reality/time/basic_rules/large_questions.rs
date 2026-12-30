@@ -7,21 +7,23 @@ use crate::reality::time::basic_rules::small_questions::{
     can_move_into_object,
 };
 
+use crate::reality::time::basic_rules::RegionMutation;
+
 use crate::reality::space::NpcOrObject;
 use crate::reality::space::items::ItemType;
 
 // can something move into this space?
-pub fn can_move(space: Option<&NpcOrObject>) -> bool {
+pub fn can_move(space: Option<&NpcOrObject>) -> RegionMutation {
 
     match space {
-        None => true,
-        Some(NpcOrObject::Npc(_)) => false,
+        None => RegionMutation::Move,
+        Some(NpcOrObject::Npc(_)) => RegionMutation::Impossible,
         Some(NpcOrObject::Object(obj)) => can_move_into_object(&obj.r#type),
     }
 }
 
 // can this item be used on this space?
-pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
+pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> RegionMutation {
     match space {
         // you cant use a sword on nothing and armor is a passive.
         None => can_use_item_on_none(item_type),
@@ -33,11 +35,11 @@ pub fn can_use_item(space: Option<&NpcOrObject>, item_type: &ItemType) -> bool {
 }
 
 // can I put a container into this space?
-pub fn can_container (space: Option<&NpcOrObject>) -> bool {
+pub fn can_container (space: Option<&NpcOrObject>) -> RegionMutation {
 
     match space {
-        None => true,
-        Some(NpcOrObject::Npc(_)) => false,
+        None => RegionMutation::Drop,
+        Some(NpcOrObject::Npc(_)) => RegionMutation::Impossible,
         Some(NpcOrObject::Object(obj)) => can_drop_on_object(&obj.r#type),
     }
 
