@@ -39,7 +39,6 @@ pub fn tick(region: &mut Region) {
                 match obj.r#type {
                     ObjectType::MovingSpike => {
                         let wants_move_to = node_coord.pretend_shift(&obj.facing);  // clone location and shift it in direction
-                        move_node_safe(region, &node_coord, &wants_move_to);
                     },
                     _ => todo!("tick Objects")
                 }
@@ -50,18 +49,4 @@ pub fn tick(region: &mut Region) {
 
     }
 
-}
-
-pub fn move_node_safe(region: &mut Region, from: &TwoDimensionalCoordinate, to: &TwoDimensionalCoordinate ){
-
-    let can = physically_possible 
-    (
-        &region, //read from this space
-        &to,
-        Action::Move
-    );
-
-    if (!can) {return};
-
-    region.move_node_unsafe(from, to);
 }
