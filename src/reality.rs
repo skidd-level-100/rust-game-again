@@ -18,7 +18,7 @@ pub const MAX_AREA_IN_REGION: usize = MAX_COORDINATE_ALLOWED * MAX_COORDINATE_AL
 
 pub struct World {
 
-    pub areas: Vec<Region>,
+    pub areas: [Region; REGION_COUNT],
 
 }
 
@@ -37,17 +37,12 @@ impl World {
 
         let mut world_artifact = World {
 
-            areas: Vec::with_capacity(REGION_COUNT),
+            areas: std::array::from_fn(|i| Region::new(
+                RegionSettings::new(TwoDimensionalCoordinate{x:MAX_COORDINATE_ALLOWED,y:MAX_COORDINATE_ALLOWED})
+            )),
 
         };
 
-        for i in 0..REGION_COUNT {
-            world_artifact.areas.push(
-                Region::new(
-                    RegionSettings::new(TwoDimensionalCoordinate{x:MAX_COORDINATE_ALLOWED,y:MAX_COORDINATE_ALLOWED})
-                )
-            );
-        }
 
         world_artifact
 

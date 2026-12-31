@@ -20,6 +20,7 @@ pub enum RegionMutation {
     Drop,
     Whack,
     Place,
+    Decay,
 }
 
 

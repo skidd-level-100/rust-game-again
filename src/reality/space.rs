@@ -131,6 +131,10 @@ impl Region {
     pub fn get_pos_rw(&mut self, coords: &TwoDimensionalCoordinate) -> Option<&mut NpcOrObject> {
         self.all_nodes.get_mut(coords)
     }
+
+    pub fn steal_node(&mut self, coords: &TwoDimensionalCoordinate) -> Option<NpcOrObject> {
+        self.all_nodes.remove(coords)
+    }
     // moves a node, use time::basic_rules::physically_possible() before calling this or risk breakage.
     pub fn move_node_unsafe(&mut self, from: &TwoDimensionalCoordinate, to: &TwoDimensionalCoordinate) -> bool // should never return false unless your a retard
     {

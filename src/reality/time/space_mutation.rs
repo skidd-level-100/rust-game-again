@@ -4,6 +4,9 @@ use crate::reality::space::{Region, NpcOrObject, TwoDimensionalCoordinate};
 use crate::reality::space::items::{Item, ItemType, Inventory};
 use crate::reality::space::matter::{ObjectType, Object};
 
+use crate::reality::body_mind::Action;
+use crate::reality::time::physically_possible;
+
 // check actions with basic_rules::physically_possible() before executing, like tick()
 
 pub fn apply_placement_from_inv(
@@ -105,4 +108,11 @@ pub fn put_container(
 
     }
 
+}
+
+pub fn tick_moving_spike(region: &mut Region, obj: &mut Object, from: &TwoDimensionalCoordinate ) -> TwoDimensionalCoordinate {
+    let onto = from.pretend_shift(&obj.facing);
+    let take_action = physically_possible(region, &onto, Action::Move);
+
+    todo!("tick a moving spike");
 }
