@@ -28,6 +28,8 @@ pub(crate) enum NodeMutation {
 
 pub(crate) type SpaceChangeSet = Vec<SpaceChange>;
 
+
+// application of the above structs to a given region.
 pub(crate) fn apply_space_changes(changes: Vec<SpaceChange>, region: &mut Region){
 
     for change in changes {
