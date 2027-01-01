@@ -9,7 +9,6 @@ use std::hash::{Hash, Hasher};
 use crate::reality::{MAX_COORDINATE_ALLOWED, MAX_AREA_IN_REGION};
 use crate::reality::body_mind::Npc;
 use crate::reality::space::matter::Object;
-use crate::reality::time::basic_rules::physically_possible;
 
 pub type AllNodes = HashMap<TwoDimensionalCoordinate, NpcOrObject>;
 
@@ -20,6 +19,7 @@ pub type NpcPortalWait = Vec<NpcInPortal>;
 pub type MultipleNpcs = Vec<Npc>;
 
 #[derive(Clone)]
+#[derive(Debug)] // for tests output
 #[derive(PartialEq, Eq)] // for hashtable
 pub struct TwoDimensionalCoordinate {
     pub x: usize,

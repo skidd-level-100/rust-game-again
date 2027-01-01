@@ -1,1 +1,0 @@
-// npcs dont do much right now so no tests
