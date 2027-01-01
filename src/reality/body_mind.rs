@@ -5,7 +5,7 @@ use crate::reality::space::matter::ObjectType;
 
 use crate::reality::mental::Brain;
 
-pub struct Npc {
+pub(crate) struct Npc {
 
     pub texture: Option<char>, // renders this emoji/char in 2d rendering
     brain: Brain,
@@ -16,7 +16,7 @@ pub struct Npc {
 
 impl Npc {
 
-    pub fn new() -> Npc {
+    pub(crate) fn new() -> Npc {
         let mut inv = Inventory::new();
         inv.add_item(ItemType::Sword, 1);
 
@@ -34,13 +34,5 @@ impl Npc {
         self.body.facing = dir;
 
     }
-
-}
-
-pub enum Action {
-
-    Move, // also used for interaction (picking up container/ taking damage from spike)
-    UseItem(ItemType), // use sword to attack, use block to place
-    Drop(Inventory),
 
 }

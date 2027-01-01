@@ -3,4 +3,4 @@ mod inventory_test;
 
 
 //support code
-pub mod constructors_for_tests;
+pub(crate) mod constructors_for_tests;

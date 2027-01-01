@@ -4,14 +4,14 @@ use crate::reality::space::items::Inventory;
 use crate::reality::{World, MAX_COORDINATE_ALLOWED};
 
 #[derive(Debug)]
-pub enum GoofyThings {
+pub(crate) enum GoofyThings {
     Npc,
     OutOfBounds,
     EmptySpace,
 }
 
 // things without ObjectType
-pub const GOOFY_LOCATIONS: [(GoofyThings, TwoDimensionalCoordinate); 3]  =  [
+pub(crate) const GOOFY_LOCATIONS: [(GoofyThings, TwoDimensionalCoordinate); 3]  =  [
     (GoofyThings::Npc, TwoDimensionalCoordinate { x: 67 , y: 67 }),
     (GoofyThings::OutOfBounds, TwoDimensionalCoordinate { x: MAX_COORDINATE_ALLOWED, y: MAX_COORDINATE_ALLOWED }),
     (GoofyThings::EmptySpace, TwoDimensionalCoordinate { x: 0 , y: 0 })
@@ -19,9 +19,9 @@ pub const GOOFY_LOCATIONS: [(GoofyThings, TwoDimensionalCoordinate); 3]  =  [
 
 use crate::reality::body_mind::Npc;
 
-pub type ObjCoordPairs = [(ObjectType, TwoDimensionalCoordinate); 8];
+pub(crate) type ObjCoordPairs = [(ObjectType, TwoDimensionalCoordinate); 8];
 
-pub fn get_test_set() -> (World, ObjCoordPairs) {
+pub(crate) fn get_test_set() -> (World, ObjCoordPairs) {
 
     let mut test_world = World::new();
     let mut selected_area = &mut test_world.areas[0];

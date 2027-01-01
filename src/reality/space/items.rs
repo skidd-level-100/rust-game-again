@@ -2,7 +2,7 @@ use crate::reality::space::matter::ObjectType;
 
 #[repr(usize)]
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
-pub enum ItemType {
+pub(crate) enum ItemType {
 
     Bow,
     Sword,
@@ -14,15 +14,15 @@ pub enum ItemType {
 }
 
 const ITEM_COUNT: usize = 6; // dont get me started on this. i want to use mem::variant_count::<ItemType>() but "its not stable for consts yet" whatever that means
-type Items = [Option<Item>; ITEM_COUNT];
+pub(crate) type Items = [Option<Item>; ITEM_COUNT];
 
-pub fn blank_array_of_items() -> Items {
+pub(crate) fn blank_array_of_items() -> Items {
     let items: Items = std::array::from_fn(|_| None);
     items
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Item {
+pub(crate) struct Item {
 
     r#type: ItemType,
     count: usize,
@@ -31,7 +31,7 @@ pub struct Item {
 
 impl ItemType {
 
-    pub fn to_object_type(&self) -> ObjectType {
+    pub(crate) fn to_object_type(&self) -> ObjectType {
         match self {
             ItemType::Brick => ObjectType::Brick,
             ItemType::Gate => ObjectType::Gate,
@@ -44,19 +44,19 @@ impl ItemType {
 
 impl Item {
 
-    pub fn new(item_type: ItemType) -> Item {
+    pub(crate) fn new(item_type: ItemType) -> Item {
         Item {
             r#type: item_type,
             count: 0,
         }
     }
 
-    pub fn get_count(&self) -> usize {
+    pub(crate) fn get_count(&self) -> usize {
         self.count
     }
 
     //mwahah
-    pub fn get_count_from_option(item: &Option<Item>) -> usize {
+    pub(crate) fn get_count_from_option(item: &Option<Item>) -> usize {
 
         match item {
             None => 0,
@@ -69,14 +69,14 @@ impl Item {
 
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Inventory{
+pub(crate) struct Inventory{
     items: Items,
 }
 
 impl Inventory {
 
     // creates an empty inventory
-   pub fn new() -> Inventory {
+   pub(crate) fn new() -> Inventory {
 
         Inventory {
             items: blank_array_of_items()
@@ -113,28 +113,28 @@ impl Inventory {
     }
 
     // adds `amount` of the given item type to the inventory.
-    pub fn add_item(&mut self, item_type: ItemType, amount: usize) {
+    pub(crate) fn add_item(&mut self, item_type: ItemType, amount: usize) {
         self.change_item_count(item_type, amount, true);
     }
 
-    pub fn lose_item(&mut self, item_type: ItemType, amount: usize) {
+    pub(crate) fn lose_item(&mut self, item_type: ItemType, amount: usize) {
         self.change_item_count(item_type, amount, false);
     }
 
     // read-only access to an items data
-    pub fn get(&self, item_type: ItemType) -> &Option<Item> {
+    pub(crate) fn get(&self, item_type: ItemType) -> &Option<Item> {
         
         &self.items[item_type as usize]
 
     }
 
     // do i have enough of item?
-    pub fn has_enough(&self, item_type: ItemType, amount: usize) -> bool {
+    pub(crate) fn has_enough(&self, item_type: ItemType, amount: usize) -> bool {
         Item::get_count_from_option(self.get(item_type)) >= amount
     }
 
     // how many items in total do I have?
-    pub fn count_total_items(&self) -> usize {
+    pub(crate) fn count_total_items(&self) -> usize {
         let mut sum: usize = 0;
         for item in self.items {
            sum = sum.saturating_add(Item::get_count_from_option(&item));
@@ -142,7 +142,7 @@ impl Inventory {
         sum
     }
 
-    pub fn consume_inv(&mut self, other_inv: Inventory){
+    pub(crate) fn consume_inv(&mut self, other_inv: Inventory){
         for item in other_inv.items.iter() {
             match item {
                 None => {},

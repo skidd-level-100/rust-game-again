@@ -1,10 +1,10 @@
 // AI choice making
-use crate::reality::body_mind::Action;
+use crate::reality::time::decode_action::Action;
 use crate::reality::space::Direction;
 
 //todo create a garbage bot
 
-pub struct Brain {
+pub(crate) struct Brain {
 
     chosen_action: Action,
     item_use_amount: usize, 
@@ -13,7 +13,7 @@ pub struct Brain {
 
 impl Brain {
     
-    pub fn new() -> Brain {
+    pub(crate) fn new() -> Brain {
         
         Brain {
             chosen_action: Action::Move, // default move is to stay Still
@@ -23,12 +23,12 @@ impl Brain {
     }
 
     // sets chosen_action
-    pub fn think(&mut self){
+    pub(crate) fn think(&mut self){
         todo!("Npcs cant choose actions yet"); 
     }
 
     // reads chosen_action
-    pub fn get_choice(&self) -> & Action {
+    pub(crate) fn get_choice(&self) -> & Action {
         & self.chosen_action
     }
 

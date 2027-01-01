@@ -3,7 +3,7 @@ use crate::reality::space::{Direction, Destination, TwoDimensionalCoordinate};
 use crate::reality::space::items::{ItemType, Inventory};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum ObjectType {
+pub(crate) enum ObjectType {
 
     MovingSpike,
     BlackHole, // Decaying pre-Portal feed it to become stable portal.
@@ -16,17 +16,17 @@ pub enum ObjectType {
 
 }
 
-pub struct Object {
+pub(crate) struct Object {
 
-    pub facing: Direction,
-    pub skip_tick: bool, // skip the current tick
+    pub(crate) facing: Direction,
+    pub(crate) skip_tick: bool, // skip the current tick
     health: isize, // HP of current count
     base_health: isize, // HP per count
     team: usize, // cant damage own team
     count: usize, // how many of them are there?
     location: TwoDimensionalCoordinate,
     team_skip: bool, // If own team should teleport through this object
-    pub r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub
+    pub(crate) r#type: ObjectType, // because of BS in space_mutation.rs i need to have both writable and read only getter for this, so I just made it pub(crate)
     item_type: Option<ItemType>,
     whackable: bool,
 
@@ -56,37 +56,37 @@ impl Default for Object {
 impl Object {
 
     //mutators
-    pub fn add_count(&mut self, count: usize){
+    pub(crate) fn add_count(&mut self, count: usize){
         self.count = self.count.saturating_add(count);
     }
 
-    pub fn add_health(&mut self, mut count: usize){
+    pub(crate) fn add_health(&mut self, mut count: usize){
         if (isize::MAX as usize) < count {
             count = (isize::MAX as usize);
         } 
         self.health = self.health.saturating_add(count as isize);
     }
 
-    pub fn sub_count(&mut self, count: usize){
+    pub(crate) fn sub_count(&mut self, count: usize){
         self.count = self.count.saturating_sub(count);
     }
 
     //getters
-    pub fn get_object_itemtype(&self) -> &Option<ItemType> {
+    pub(crate) fn get_object_itemtype(&self) -> &Option<ItemType> {
 
         &self.item_type
 
     }
 
-    pub fn get_count(&self) -> usize {
+    pub(crate) fn get_count(&self) -> usize {
         self.count
     }
 
-    pub fn get_health(&self) -> isize {
+    pub(crate) fn get_health(&self) -> isize {
         self.health
     }
 
-    pub fn get_base_health(&self) -> isize {
+    pub(crate) fn get_base_health(&self) -> isize {
         self.base_health
     }
 
@@ -94,7 +94,7 @@ impl Object {
 
 // all object creators
 impl Object {
-   pub fn new_boring(object: ObjectType) -> Object {
+   pub(crate) fn new_boring(object: ObjectType) -> Object {
 
         match object {
             ObjectType::Spike => {
@@ -174,7 +174,7 @@ impl Object {
     }
 
 
-    pub fn new_moving_spike(dir: Direction) -> Object {
+    pub(crate) fn new_moving_spike(dir: Direction) -> Object {
 
         Object {
             skip_tick: false,
